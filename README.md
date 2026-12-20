@@ -1,0 +1,1 @@
+暂存初始化，随后由 ThreadBaton v0.3.0 完整发布提交覆盖。\n\nTemporary initialization before the full ThreadBaton v0.3.0 release push.
