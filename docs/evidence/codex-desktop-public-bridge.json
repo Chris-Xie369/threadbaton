@@ -1,0 +1,62 @@
+{
+  "platform": "codex-desktop-public-bridge",
+  "codex_version": "codex-cli 0.177.4",
+  "public_surfaces": {
+    "codex_queue_command": true,
+    "app_server_stdio": true,
+    "remote_control": {
+      "state": "desktop_remote_control_online_but_client_connection_failed",
+      "returncode": 1
+    },
+    "managed_daemon": {
+      "state": "daemon_reachable",
+      "returncode": 0,
+      "identity": {
+        "status": "running",
+        "backend": "pid",
+        "managedCodexVersion": "0.177.4",
+        "cliVersion": "0.177.4",
+        "appServerVersion": "0.177.4"
+      }
+    },
+    "version_gate": {
+      "version_text": "codex-cli 0.177.4",
+      "parsed_version": "0.177.4",
+      "minimum_version": "0.131.0",
+      "version_meets_floor": true,
+      "remote_control_command": true,
+      "runtime_capability": true,
+      "daemon": {
+        "reachable": true,
+        "status": "running",
+        "cli_version": "0.177.4",
+        "managed_codex_version": "0.177.4",
+        "app_server_version": "0.177.4",
+        "version_meets_floor": true
+      },
+      "desktop_handshake": {
+        "status": "ok",
+        "summary": "no desktop app-server handshake was recorded",
+        "attached": false
+      },
+      "existing_desktop_attach": false
+    }
+  },
+  "isolated_protocol": {
+    "thread_start": true,
+    "loaded_list": true,
+    "queue_add": true,
+    "queue_list_response": true
+  },
+  "existing_desktop_session": {
+    "target_discovery": false,
+    "attach_control": false,
+    "writer_ownership_transfer": false,
+    "automatic_handoff": "blocked",
+    "fallback_mode": "manual",
+    "reason": "public_queue_and_loaded_list_do_not_prove_attachment_to_existing_desktop_owner"
+  },
+  "private_state_read": false,
+  "user_project_touched": false,
+  "matched": true
+}

@@ -1,0 +1,13 @@
+{
+  "platform": "codex-desktop",
+  "project": "/Users/chris/Workspace/Project/threadbaton",
+  "old_session_stop_acknowledged": true,
+  "new_session_created": true,
+  "context_transferred": true,
+  "readonly_review": true,
+  "writer_grant_after_review": true,
+  "temporary_write_verified_and_removed": true,
+  "failure_fallback": "covered_by_threadbaton.desktop_handoff_tests",
+  "hard_process_fence": false,
+  "note": "The old session returned OLD_SESSION_STOPPED and received no further work. Public Desktop controls do not expose a hard process-level write fence, so the remaining risk is cooperative stop enforcement."
+}

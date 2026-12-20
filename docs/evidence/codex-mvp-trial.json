@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-20",
+  "cli_version": "codex-cli 0.177.4",
+  "project": "disposable_real_project_trial",
+  "automatic_enable": {
+    "profile": {
+      "agent": "codex",
+      "surface": "cli",
+      "mode": "automatic",
+      "allow_cross_surface": false
+    },
+    "effective_mode": "automatic",
+    "availability": "isolated_rehearsal",
+    "real_cli_run": true,
+    "old_compactions": 2,
+    "before_third_compaction": true,
+    "old_retired": true,
+    "readonly_target_created": 1,
+    "readonly_review": true,
+    "new_writer": true,
+    "tests_passed": 6,
+    "cleanup": true
+  },
+  "automatic_failure_fallback": {
+    "profile": {
+      "agent": "codex",
+      "surface": "desktop",
+      "mode": "automatic",
+      "allow_cross_surface": false
+    },
+    "effective_mode": "manual",
+    "reason": "automatic_target_not_supported",
+    "auto_run_started": false
+  },
+  "user_manual_switch": {
+    "profile": {
+      "agent": "codex",
+      "surface": "cli",
+      "mode": "manual",
+      "allow_cross_surface": false
+    },
+    "effective_mode": "manual",
+    "reason": null,
+    "auto_run_started": false
+  }
+}

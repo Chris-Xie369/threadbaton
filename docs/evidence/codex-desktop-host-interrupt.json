@@ -1,0 +1,11 @@
+{
+  "platform": "codex-desktop",
+  "running_turn_created": true,
+  "host_interrupt_interface": "handoff_thread",
+  "operation_status": "success",
+  "follow_up_result": "INTERRUPTED_BY_HOST",
+  "main_project_touched": false,
+  "isolated_worktree_created": true,
+  "hard_stop_verified": true,
+  "note": "A live sleep command was interrupted through the Desktop host handoff operation. The host moved the validation thread to an isolated worktree and the follow-up confirmed interruption without restarting the command."
+}

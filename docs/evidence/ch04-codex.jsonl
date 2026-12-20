@@ -1,0 +1,19 @@
+{"ms": 1964, "event": "start", "writer": "A", "version": "codex-cli 0.177.4", "model": "gpt-6.3-astra"}
+{"ms": 6243, "event": "usage", "phase": "request", "last": 11926, "input": 11874, "output": 52, "cumulative": 11926, "window": 26600}
+{"ms": 13616, "event": "usage", "phase": "request", "last": 12738, "input": 12434, "output": 304, "cumulative": 24664, "window": 26600}
+{"ms": 15697, "event": "usage", "phase": "request", "last": 17625, "input": 17620, "output": 5, "cumulative": 42289, "window": 26600}
+{"ms": 15709, "event": "sample", "count": 0, "actions": [], "used_percent": 38.52739726027397, "display_remaining": 61}
+{"ms": 15770, "event": "checkpoint", "writer": "A", "only_record_changed": true}
+{"ms": 19688, "event": "usage", "phase": "compacting", "last": 15516, "input": 0, "output": 0, "cumulative": 42289, "window": 26600}
+{"ms": 19691, "event": "compact", "count": 1, "actions": []}
+{"ms": 23773, "event": "usage", "phase": "compacting", "last": 15490, "input": 0, "output": 0, "cumulative": 42289, "window": 26600}
+{"ms": 23775, "event": "compact", "count": 2, "actions": ["prepare"]}
+{"ms": 25290, "event": "usage", "phase": "request", "last": 23462, "input": 23457, "output": 5, "cumulative": 65751, "window": 26600}
+{"ms": 25295, "event": "sample", "count": 2, "actions": ["warn"], "used_percent": 78.5068493150685, "display_remaining": 21}
+{"ms": 25386, "event": "retired", "writer": null, "old_group_exited": true, "post_hooks": 2}
+{"ms": 25430, "event": "created", "creates": 1, "empty_history": true, "fork": false, "read_only": true, "writer": null}
+{"ms": 38228, "event": "confirmed", "writer": null, "task": "demo-export", "number": 3, "version": 2, "unchanged": true}
+{"ms": 38385, "event": "transferred", "writer": "B", "generation": 2, "old_denied": true}
+{"ms": 52640, "event": "verified", "tests": ["test_default_csv", "test_empty_csv", "test_empty_jsonl", "test_explicit_jsonl", "test_non_ascii_csv", "test_non_ascii_jsonl"], "user_files_preserved": true, "r17_unchanged": true}
+{"ms": 52642, "event": "finished", "writer": null, "changed": ["demo-list/export.py", "demo-list/tests/test_export.py"], "located": true, "target_turns": 2, "old_count": 2, "before_third": true}
+{"ms": 52726, "event": "cleanup", "removed": true}

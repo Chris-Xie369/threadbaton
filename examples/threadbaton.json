@@ -1,0 +1,7 @@
+{
+  "agent": "codex",
+  "surface": "desktop",
+  "mode": "manual",
+  "allow_cross_surface": false,
+  "desktop_bridge": "none"
+}

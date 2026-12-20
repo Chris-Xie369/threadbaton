@@ -1,0 +1,12 @@
+{
+  "platform": "codex-desktop",
+  "project": "/Users/chris/Workspace/Project/threadbaton",
+  "new_session_created": true,
+  "context_transferred": true,
+  "readonly_review": true,
+  "writer_grant_after_review": true,
+  "temporary_trial_file_created_and_removed": true,
+  "existing_session_attachment": false,
+  "failure_fallback": "covered_by_threadbaton.desktop_handoff_tests",
+  "notes": "A new Desktop session opened the project, reported the expected path and clean Git state, then created one explicitly authorized temporary marker after read-only review. The marker was removed by the parent session. This validates new-session creation and staged write grant, not attachment to an already-running Desktop session."
+}

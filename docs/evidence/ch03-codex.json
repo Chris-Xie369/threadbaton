@@ -1,0 +1,189 @@
+{
+  "version": "codex-cli 0.177.4",
+  "model": "gpt-6.3-astra",
+  "auto_limit": 17000,
+  "timeline": [
+    {
+      "ms": 1016,
+      "event": "start",
+      "count": 0
+    },
+    {
+      "ms": 1047,
+      "event": "turn_start"
+    },
+    {
+      "ms": 4328,
+      "event": "usage",
+      "phase": "request",
+      "last": 15105,
+      "input": 15100,
+      "output": 5,
+      "cumulative": 15105,
+      "window": 258400
+    },
+    {
+      "ms": 4338,
+      "event": "turn_end",
+      "status": "completed"
+    },
+    {
+      "ms": 4348,
+      "event": "turn_start"
+    },
+    {
+      "ms": 4470,
+      "event": "preCompact",
+      "status": "completed"
+    },
+    {
+      "ms": 4470,
+      "event": "pre",
+      "count": 0,
+      "actions": [],
+      "reason": null
+    },
+    {
+      "ms": 6668,
+      "event": "usage",
+      "phase": "compacting",
+      "last": 17871,
+      "input": 0,
+      "output": 0,
+      "cumulative": 15105,
+      "window": 258400
+    },
+    {
+      "ms": 6670,
+      "event": "compact",
+      "trigger": "manual",
+      "count": 1,
+      "actions": [],
+      "reason": null
+    },
+    {
+      "ms": 6744,
+      "event": "postCompact",
+      "status": "completed"
+    },
+    {
+      "ms": 6747,
+      "event": "turn_end",
+      "status": "completed"
+    },
+    {
+      "ms": 6758,
+      "event": "turn_start"
+    },
+    {
+      "ms": 6842,
+      "event": "preCompact",
+      "status": "completed"
+    },
+    {
+      "ms": 6842,
+      "event": "pre",
+      "count": 1,
+      "actions": [],
+      "reason": null
+    },
+    {
+      "ms": 9136,
+      "event": "usage",
+      "phase": "compacting",
+      "last": 17887,
+      "input": 0,
+      "output": 0,
+      "cumulative": 15105,
+      "window": 258400
+    },
+    {
+      "ms": 9140,
+      "event": "compact",
+      "trigger": "auto",
+      "count": 2,
+      "actions": [
+        "prepare"
+      ],
+      "reason": null
+    },
+    {
+      "ms": 9232,
+      "event": "postCompact",
+      "status": "completed"
+    },
+    {
+      "ms": 11848,
+      "event": "usage",
+      "phase": "request",
+      "last": 15155,
+      "input": 15150,
+      "output": 5,
+      "cumulative": 30260,
+      "window": 258400
+    },
+    {
+      "ms": 11851,
+      "event": "turn_end",
+      "status": "completed"
+    },
+    {
+      "ms": 11945,
+      "event": "resume",
+      "host": 2,
+      "local": 2,
+      "before": 2
+    },
+    {
+      "ms": 11945,
+      "event": "usage",
+      "phase": "outside_turn",
+      "last": 15155,
+      "input": 15150,
+      "output": 5,
+      "cumulative": 30260,
+      "window": 258400
+    },
+    {
+      "ms": 11953,
+      "event": "turn_start"
+    },
+    {
+      "ms": 16264,
+      "event": "usage",
+      "phase": "request",
+      "last": 20037,
+      "input": 20032,
+      "output": 5,
+      "cumulative": 50297,
+      "window": 258400
+    },
+    {
+      "ms": 16269,
+      "event": "turn_end",
+      "status": "completed"
+    }
+  ],
+  "hooks": [
+    [
+      "PreCompact",
+      "manual"
+    ],
+    [
+      "PostCompact",
+      "manual"
+    ],
+    [
+      "PreCompact",
+      "auto"
+    ],
+    [
+      "PostCompact",
+      "auto"
+    ]
+  ],
+  "local_count": 2,
+  "matched": true,
+  "percentage_enabled": false,
+  "removed": true
+}

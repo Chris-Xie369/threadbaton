@@ -1,0 +1,49 @@
+[
+  {
+    "ms": 0,
+    "event": "status",
+    "percent": null,
+    "size": 1000000,
+    "current": false
+  },
+  {
+    "ms": 7294,
+    "event": "status",
+    "percent": 0,
+    "size": 1000000,
+    "current": true
+  },
+  {
+    "ms": 9916,
+    "event": "PreCompact",
+    "trigger": "manual",
+    "has_summary": false
+  },
+  {
+    "ms": 13849,
+    "event": "status",
+    "percent": 0,
+    "size": 1000000,
+    "current": true
+  },
+  {
+    "ms": 19059,
+    "event": "PostCompact",
+    "trigger": "manual",
+    "has_summary": true
+  },
+  {
+    "ms": 19456,
+    "event": "status",
+    "percent": null,
+    "size": 1000000,
+    "current": false
+  },
+  {
+    "ms": 33338,
+    "event": "status",
+    "percent": 0,
+    "size": 1000000,
+    "current": true
+  }
+]

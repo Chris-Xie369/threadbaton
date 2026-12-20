@@ -1,0 +1,54 @@
+{"ms": 2608, "event": "start", "natural": true, "control": false, "fixture": "3c6fb07d36c3e9f4", "writer": "A", "version": "codex-cli 0.177.4", "model": "gpt-6.3-astra"}
+{"ms": 10521, "event": "usage", "phase": "request", "last": 12065, "input": 12014, "output": 51, "cumulative": 12065, "window": 26600}
+{"ms": 18402, "event": "usage", "phase": "request", "last": 12873, "input": 12573, "output": 300, "cumulative": 24938, "window": 26600}
+{"ms": 22004, "event": "usage", "phase": "request", "last": 12902, "input": 12897, "output": 5, "cumulative": 37840, "window": 26600}
+{"ms": 22014, "event": "sample", "count": 0, "actions": [], "used_percent": 6.178082191780822, "display_remaining": 94}
+{"ms": 22092, "event": "checkpoint", "writer": "A", "only_record_changed": true}
+{"ms": 22093, "event": "audit", "first": 1, "rows": 100}
+{"ms": 28477, "event": "usage", "phase": "request", "last": 19052, "input": 18884, "output": 168, "cumulative": 56892, "window": 26600}
+{"ms": 31258, "event": "usage", "phase": "request", "last": 19262, "input": 19243, "output": 19, "cumulative": 76154, "window": 26600}
+{"ms": 31297, "event": "sample", "count": 0, "actions": [], "used_percent": 49.73972602739726, "display_remaining": 50}
+{"ms": 31298, "event": "audit", "first": 101, "rows": 100}
+{"ms": 34380, "event": "usage", "phase": "request", "last": 19381, "input": 19314, "output": 67, "cumulative": 95535, "window": 26600}
+{"ms": 35930, "event": "usage", "phase": "request", "last": 19455, "input": 19436, "output": 19, "cumulative": 114990, "window": 26600}
+{"ms": 35933, "event": "sample", "count": 0, "actions": [], "used_percent": 51.06164383561644, "display_remaining": 49}
+{"ms": 35934, "event": "audit", "first": 201, "rows": 100}
+{"ms": 39563, "event": "usage", "phase": "request", "last": 19570, "input": 19507, "output": 63, "cumulative": 134560, "window": 26600}
+{"ms": 41164, "event": "usage", "phase": "request", "last": 19644, "input": 19625, "output": 19, "cumulative": 154204, "window": 26600}
+{"ms": 41168, "event": "sample", "count": 0, "actions": [], "used_percent": 52.35616438356164, "display_remaining": 48}
+{"ms": 41169, "event": "audit", "first": 301, "rows": 100}
+{"ms": 45048, "event": "usage", "phase": "request", "last": 19759, "input": 19696, "output": 63, "cumulative": 173963, "window": 26600}
+{"ms": 46704, "event": "usage", "phase": "request", "last": 19833, "input": 19814, "output": 19, "cumulative": 193796, "window": 26600}
+{"ms": 46710, "event": "sample", "count": 0, "actions": [], "used_percent": 53.65068493150685, "display_remaining": 46}
+{"ms": 46711, "event": "audit", "first": 401, "rows": 100}
+{"ms": 49249, "event": "usage", "phase": "request", "last": 19948, "input": 19885, "output": 63, "cumulative": 213744, "window": 26600}
+{"ms": 51063, "event": "usage", "phase": "request", "last": 20022, "input": 20003, "output": 19, "cumulative": 233766, "window": 26600}
+{"ms": 51074, "event": "sample", "count": 0, "actions": [], "used_percent": 54.945205479452056, "display_remaining": 45}
+{"ms": 51074, "event": "audit", "first": 501, "rows": 100}
+{"ms": 53555, "event": "usage", "phase": "request", "last": 20137, "input": 20074, "output": 63, "cumulative": 253903, "window": 26600}
+{"ms": 55440, "event": "usage", "phase": "request", "last": 20211, "input": 20192, "output": 19, "cumulative": 274114, "window": 26600}
+{"ms": 55446, "event": "sample", "count": 0, "actions": [], "used_percent": 56.23972602739726, "display_remaining": 44}
+{"ms": 55447, "event": "audit", "first": 601, "rows": 100}
+{"ms": 58805, "event": "usage", "phase": "request", "last": 20326, "input": 20263, "output": 63, "cumulative": 294440, "window": 26600}
+{"ms": 60635, "event": "usage", "phase": "request", "last": 20408, "input": 20389, "output": 19, "cumulative": 314848, "window": 26600}
+{"ms": 60641, "event": "sample", "count": 0, "actions": [], "used_percent": 57.58904109589041, "display_remaining": 42}
+{"ms": 60641, "event": "audit", "first": 701, "rows": 100}
+{"ms": 63486, "event": "usage", "phase": "request", "last": 20523, "input": 20460, "output": 63, "cumulative": 335371, "window": 26600}
+{"ms": 66766, "event": "usage", "phase": "request", "last": 20597, "input": 20578, "output": 19, "cumulative": 355968, "window": 26600}
+{"ms": 66774, "event": "sample", "count": 0, "actions": [], "used_percent": 58.88356164383562, "display_remaining": 41}
+{"ms": 66775, "event": "audit", "first": 801, "rows": 100}
+{"ms": 70113, "event": "usage", "phase": "request", "last": 20712, "input": 20649, "output": 63, "cumulative": 376680, "window": 26600}
+{"ms": 74332, "event": "usage", "phase": "request", "last": 20786, "input": 20767, "output": 19, "cumulative": 397466, "window": 26600}
+{"ms": 74338, "event": "sample", "count": 0, "actions": [], "used_percent": 60.178082191780824, "display_remaining": 40}
+{"ms": 74339, "event": "audit", "first": 901, "rows": 100}
+{"ms": 78376, "event": "usage", "phase": "request", "last": 20901, "input": 20838, "output": 63, "cumulative": 418367, "window": 26600}
+{"ms": 81621, "event": "usage", "phase": "request", "last": 20975, "input": 20956, "output": 19, "cumulative": 439342, "window": 26600}
+{"ms": 81665, "event": "sample", "count": 0, "actions": [], "used_percent": 61.47260273972603, "display_remaining": 39}
+{"ms": 81666, "event": "audit", "first": 1001, "rows": 100}
+{"ms": 84586, "event": "usage", "phase": "request", "last": 21090, "input": 21027, "output": 63, "cumulative": 460432, "window": 26600}
+{"ms": 86264, "event": "usage", "phase": "request", "last": 21169, "input": 21149, "output": 20, "cumulative": 481601, "window": 26600}
+{"ms": 86278, "event": "sample", "count": 0, "actions": [], "used_percent": 62.8013698630137, "display_remaining": 37}
+{"ms": 86279, "event": "audit", "first": 1101, "rows": 100}
+{"ms": 89881, "event": "usage", "phase": "request", "last": 21284, "input": 21221, "output": 63, "cumulative": 502885, "window": 26600}
+{"ms": 91325, "event": "usage", "phase": "request", "last": 21363, "input": 21343, "output": 20, "cumulative": 524248, "window": 26600}
+{"ms": 91331, "event": "sample", "count": 0, "actions": [], "used_percent": 64.13013698630137, "display_remaining": 36}

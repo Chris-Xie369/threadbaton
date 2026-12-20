@@ -1,0 +1,12 @@
+{
+  "client": "codex-cli 0.177.4",
+  "date": "2026-12-19",
+  "mode": "separate read-only lab, App Server then TUI resume of same thread",
+  "requests": [
+    {"last": 11316, "window": 258400, "cumulative": 11316},
+    {"last": 20937, "window": 258400, "cumulative": 32253}
+  ],
+  "status_transcription": "96% left (20.9K used / 258K)",
+  "observed_remaining": 96,
+  "baseline": 12000
+}

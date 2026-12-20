@@ -1,0 +1,55 @@
+{"ms": 1832, "event": "start", "natural": true, "control": false, "fixture": "3c6fb07d36c3e9f4", "writer": "A", "version": "codex-cli 0.177.4", "model": "gpt-6.3-astra"}
+{"ms": 6680, "event": "usage", "phase": "request", "last": 12033, "input": 11981, "output": 52, "cumulative": 12033, "window": 26600}
+{"ms": 14545, "event": "usage", "phase": "request", "last": 12843, "input": 12541, "output": 302, "cumulative": 24876, "window": 26600}
+{"ms": 17574, "event": "usage", "phase": "request", "last": 12872, "input": 12867, "output": 5, "cumulative": 37748, "window": 26600}
+{"ms": 17578, "event": "sample", "count": 0, "actions": [], "used_percent": 5.972602739726027, "display_remaining": 94}
+{"ms": 17647, "event": "checkpoint", "writer": "A", "only_record_changed": true}
+{"ms": 17648, "event": "audit", "first": 1, "rows": 100}
+{"ms": 22155, "event": "usage", "phase": "request", "last": 19099, "input": 19039, "output": 60, "cumulative": 56847, "window": 26600}
+{"ms": 23884, "event": "usage", "phase": "request", "last": 22843, "input": 22825, "output": 18, "cumulative": 79690, "window": 26600}
+{"ms": 23887, "event": "sample", "count": 0, "actions": [], "used_percent": 74.26712328767124, "display_remaining": 26}
+{"ms": 23887, "event": "audit", "first": 101, "rows": 100}
+{"ms": 27571, "event": "usage", "phase": "request", "last": 22972, "input": 22917, "output": 55, "cumulative": 102662, "window": 26600}
+{"ms": 31197, "event": "usage", "phase": "compacting", "last": 15513, "input": 0, "output": 0, "cumulative": 102662, "window": 26600}
+{"ms": 31200, "event": "compact", "trigger": "auto", "count": 1, "actions": []}
+{"ms": 33478, "event": "usage", "phase": "request", "last": 12914, "input": 12897, "output": 17, "cumulative": 115576, "window": 26600}
+{"ms": 33495, "event": "audit", "first": 201, "rows": 100}
+{"ms": 37351, "event": "usage", "phase": "request", "last": 13083, "input": 12988, "output": 95, "cumulative": 128659, "window": 26600}
+{"ms": 39599, "event": "usage", "phase": "request", "last": 13155, "input": 13138, "output": 17, "cumulative": 141814, "window": 26600}
+{"ms": 39636, "event": "sample", "count": 1, "actions": [], "used_percent": 7.910958904109589, "display_remaining": 92}
+{"ms": 39637, "event": "audit", "first": 301, "rows": 100}
+{"ms": 43252, "event": "usage", "phase": "request", "last": 13322, "input": 13229, "output": 93, "cumulative": 155136, "window": 26600}
+{"ms": 46234, "event": "usage", "phase": "request", "last": 13394, "input": 13377, "output": 17, "cumulative": 168530, "window": 26600}
+{"ms": 46271, "event": "sample", "count": 1, "actions": [], "used_percent": 9.547945205479452, "display_remaining": 90}
+{"ms": 46272, "event": "audit", "first": 401, "rows": 100}
+{"ms": 49636, "event": "usage", "phase": "request", "last": 13560, "input": 13468, "output": 92, "cumulative": 182090, "window": 26600}
+{"ms": 51701, "event": "usage", "phase": "request", "last": 13632, "input": 13615, "output": 17, "cumulative": 195722, "window": 26600}
+{"ms": 51707, "event": "sample", "count": 1, "actions": [], "used_percent": 11.178082191780822, "display_remaining": 89}
+{"ms": 51708, "event": "audit", "first": 501, "rows": 100}
+{"ms": 55267, "event": "usage", "phase": "request", "last": 13798, "input": 13706, "output": 92, "cumulative": 209520, "window": 26600}
+{"ms": 57120, "event": "usage", "phase": "request", "last": 13870, "input": 13853, "output": 17, "cumulative": 223390, "window": 26600}
+{"ms": 57125, "event": "sample", "count": 1, "actions": [], "used_percent": 12.808219178082192, "display_remaining": 87}
+{"ms": 57125, "event": "audit", "first": 601, "rows": 100}
+{"ms": 60334, "event": "usage", "phase": "request", "last": 14036, "input": 13944, "output": 92, "cumulative": 237426, "window": 26600}
+{"ms": 62628, "event": "usage", "phase": "request", "last": 14118, "input": 14099, "output": 19, "cumulative": 251544, "window": 26600}
+{"ms": 62632, "event": "sample", "count": 1, "actions": [], "used_percent": 14.506849315068493, "display_remaining": 85}
+{"ms": 62633, "event": "audit", "first": 701, "rows": 100}
+{"ms": 66800, "event": "usage", "phase": "request", "last": 14284, "input": 14192, "output": 92, "cumulative": 265828, "window": 26600}
+{"ms": 69141, "event": "usage", "phase": "request", "last": 14356, "input": 14339, "output": 17, "cumulative": 280184, "window": 26600}
+{"ms": 69147, "event": "sample", "count": 1, "actions": [], "used_percent": 16.136986301369863, "display_remaining": 84}
+{"ms": 69147, "event": "audit", "first": 801, "rows": 100}
+{"ms": 72386, "event": "usage", "phase": "request", "last": 14522, "input": 14430, "output": 92, "cumulative": 294706, "window": 26600}
+{"ms": 74069, "event": "usage", "phase": "request", "last": 14594, "input": 14577, "output": 17, "cumulative": 309300, "window": 26600}
+{"ms": 74071, "event": "sample", "count": 1, "actions": [], "used_percent": 17.767123287671232, "display_remaining": 82}
+{"ms": 74072, "event": "audit", "first": 901, "rows": 100}
+{"ms": 77803, "event": "usage", "phase": "request", "last": 14763, "input": 14669, "output": 94, "cumulative": 324063, "window": 26600}
+{"ms": 80244, "event": "usage", "phase": "request", "last": 14835, "input": 14818, "output": 17, "cumulative": 338898, "window": 26600}
+{"ms": 80247, "event": "sample", "count": 1, "actions": [], "used_percent": 19.41780821917808, "display_remaining": 81}
+{"ms": 80247, "event": "audit", "first": 1001, "rows": 100}
+{"ms": 83680, "event": "usage", "phase": "request", "last": 15007, "input": 14911, "output": 96, "cumulative": 353905, "window": 26600}
+{"ms": 87003, "event": "usage", "phase": "request", "last": 15084, "input": 15066, "output": 18, "cumulative": 368989, "window": 26600}
+{"ms": 87005, "event": "sample", "count": 1, "actions": [], "used_percent": 21.123287671232877, "display_remaining": 79}
+{"ms": 87006, "event": "audit", "first": 1101, "rows": 100}
+{"ms": 90585, "event": "usage", "phase": "request", "last": 15256, "input": 15160, "output": 96, "cumulative": 384245, "window": 26600}
+{"ms": 92582, "event": "usage", "phase": "request", "last": 15333, "input": 15315, "output": 18, "cumulative": 399578, "window": 26600}
+{"ms": 92586, "event": "sample", "count": 1, "actions": [], "used_percent": 22.828767123287673, "display_remaining": 77}

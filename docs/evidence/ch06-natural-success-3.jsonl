@@ -1,0 +1,52 @@
+{"ms": 1109, "event": "start", "natural": true, "control": false, "fixture": "3c6fb07d36c3e9f4", "writer": "A", "version": "codex-cli 0.177.4", "model": "gpt-6.3-astra"}
+{"ms": 6709, "event": "usage", "phase": "request", "last": 12082, "input": 11927, "output": 155, "cumulative": 12082, "window": 26600}
+{"ms": 16627, "event": "usage", "phase": "request", "last": 13029, "input": 12593, "output": 436, "cumulative": 25111, "window": 26600}
+{"ms": 23609, "event": "usage", "phase": "request", "last": 18168, "input": 17953, "output": 215, "cumulative": 43279, "window": 26600}
+{"ms": 25347, "event": "usage", "phase": "request", "last": 18315, "input": 18310, "output": 5, "cumulative": 61594, "window": 26600}
+{"ms": 25355, "event": "sample", "count": 0, "actions": [], "used_percent": 43.25342465753425, "display_remaining": 57}
+{"ms": 25416, "event": "checkpoint", "writer": "A", "only_record_changed": true}
+{"ms": 25416, "event": "audit", "first": 1, "rows": 100}
+{"ms": 28022, "event": "usage", "phase": "request", "last": 19550, "input": 19481, "output": 69, "cumulative": 81144, "window": 26600}
+{"ms": 31113, "event": "usage", "phase": "request", "last": 23396, "input": 23276, "output": 120, "cumulative": 104540, "window": 26600}
+{"ms": 31120, "event": "sample", "count": 0, "actions": [], "used_percent": 78.05479452054794, "display_remaining": 22}
+{"ms": 31121, "event": "audit", "first": 101, "rows": 100}
+{"ms": 32681, "event": "usage", "phase": "request", "last": 23531, "input": 23501, "output": 30, "cumulative": 128071, "window": 26600}
+{"ms": 42797, "event": "usage", "phase": "compacting", "last": 16281, "input": 0, "output": 0, "cumulative": 128071, "window": 26600}
+{"ms": 42801, "event": "compact", "trigger": "auto", "count": 1, "actions": []}
+{"ms": 46291, "event": "usage", "phase": "request", "last": 13872, "input": 13734, "output": 138, "cumulative": 141943, "window": 26600}
+{"ms": 46297, "event": "sample", "count": 1, "actions": [], "used_percent": 12.821917808219178, "display_remaining": 87}
+{"ms": 46299, "event": "audit", "first": 201, "rows": 100}
+{"ms": 49331, "event": "usage", "phase": "request", "last": 14006, "input": 13977, "output": 29, "cumulative": 155949, "window": 26600}
+{"ms": 51995, "event": "usage", "phase": "request", "last": 17809, "input": 17741, "output": 68, "cumulative": 173758, "window": 26600}
+{"ms": 52002, "event": "sample", "count": 1, "actions": [], "used_percent": 39.78767123287671, "display_remaining": 60}
+{"ms": 52004, "event": "audit", "first": 301, "rows": 100}
+{"ms": 53291, "event": "usage", "phase": "request", "last": 17942, "input": 17914, "output": 28, "cumulative": 191700, "window": 26600}
+{"ms": 55083, "event": "usage", "phase": "request", "last": 21729, "input": 21672, "output": 57, "cumulative": 213429, "window": 26600}
+{"ms": 55089, "event": "sample", "count": 1, "actions": [], "used_percent": 66.63698630136986, "display_remaining": 33}
+{"ms": 55090, "event": "audit", "first": 401, "rows": 100}
+{"ms": 56419, "event": "usage", "phase": "request", "last": 21862, "input": 21834, "output": 28, "cumulative": 235291, "window": 26600}
+{"ms": 58949, "event": "usage", "phase": "request", "last": 25642, "input": 25594, "output": 48, "cumulative": 260933, "window": 26600}
+{"ms": 58957, "event": "sample", "count": 1, "actions": [], "used_percent": 93.43835616438356, "display_remaining": 7}
+{"ms": 58958, "event": "audit", "first": 501, "rows": 100}
+{"ms": 69793, "event": "usage", "phase": "compacting", "last": 16631, "input": 0, "output": 0, "cumulative": 260933, "window": 26600}
+{"ms": 69796, "event": "compact", "trigger": "auto", "count": 2, "actions": ["prepare"]}
+{"ms": 71670, "event": "usage", "phase": "request", "last": 14240, "input": 14182, "output": 58, "cumulative": 275173, "window": 26600}
+{"ms": 73780, "event": "usage", "phase": "request", "last": 18047, "input": 17977, "output": 70, "cumulative": 293220, "window": 26600}
+{"ms": 73786, "event": "sample", "count": 2, "actions": [], "used_percent": 41.417808219178085, "display_remaining": 59}
+{"ms": 73788, "event": "audit", "first": 601, "rows": 80}
+{"ms": 75104, "event": "usage", "phase": "request", "last": 18185, "input": 18152, "output": 33, "cumulative": 311405, "window": 26600}
+{"ms": 76763, "event": "usage", "phase": "request", "last": 21217, "input": 21170, "output": 47, "cumulative": 332622, "window": 26600}
+{"ms": 76770, "event": "sample", "count": 2, "actions": [], "used_percent": 63.13013698630137, "display_remaining": 37}
+{"ms": 76771, "event": "audit", "first": 681, "rows": 49}
+{"ms": 77992, "event": "usage", "phase": "request", "last": 21349, "input": 21322, "output": 27, "cumulative": 353971, "window": 26600}
+{"ms": 79325, "event": "usage", "phase": "request", "last": 23213, "input": 23179, "output": 34, "cumulative": 377184, "window": 26600}
+{"ms": 79332, "event": "sample", "count": 2, "actions": ["warn"], "used_percent": 76.8013698630137, "display_remaining": 23}
+{"ms": 79396, "event": "decision", "tokens": 377184, "audit_reads": 8}
+{"ms": 79439, "event": "retired", "writer": null, "old_group_exited": true, "post_hooks": 2}
+{"ms": 79467, "event": "created", "creates": 1, "empty_history": true, "fork": false, "read_only": true, "writer": null}
+{"ms": 86232, "event": "confirmed", "writer": null, "task": "demo-export", "number": 3, "version": 2, "unchanged": true}
+{"ms": 86321, "event": "transferred", "writer": "B", "generation": 2, "old_denied": true}
+{"ms": 109385, "event": "metrics", "tokens": {"A": 377184, "B": 78012}, "test_runs": 1, "audit_reads": 8, "claim_matches": true}
+{"ms": 109438, "event": "verified", "tests": ["test_default_csv", "test_empty_csv", "test_empty_jsonl", "test_explicit_jsonl", "test_non_ascii_csv", "test_non_ascii_jsonl"], "user_files_preserved": true, "r17_unchanged": true}
+{"ms": 109439, "event": "finished", "writer": null, "changed": ["demo-list/export.py", "demo-list/tests/test_export.py"], "located": true, "target_turns": 2, "old_count": 2, "before_third": true}
+{"ms": 109514, "event": "cleanup", "removed": true}

@@ -1,0 +1,80 @@
+{
+  "65": {
+    "short_finish": {
+      "first": 67,
+      "early": true,
+      "third": false,
+      "missed": false
+    },
+    "steady_overrun": {
+      "first": 69,
+      "early": false,
+      "third": true,
+      "missed": false
+    },
+    "sudden_overrun": {
+      "first": 71,
+      "early": false,
+      "third": true,
+      "missed": false
+    },
+    "jump_overrun": {
+      "first": null,
+      "early": false,
+      "third": true,
+      "missed": true
+    }
+  },
+  "75": {
+    "short_finish": {
+      "first": null,
+      "early": false,
+      "third": false,
+      "missed": false
+    },
+    "steady_overrun": {
+      "first": 76,
+      "early": false,
+      "third": true,
+      "missed": false
+    },
+    "sudden_overrun": {
+      "first": 79,
+      "early": false,
+      "third": true,
+      "missed": false
+    },
+    "jump_overrun": {
+      "first": null,
+      "early": false,
+      "third": true,
+      "missed": true
+    }
+  },
+  "85": {
+    "short_finish": {
+      "first": null,
+      "early": false,
+      "third": false,
+      "missed": false
+    },
+    "steady_overrun": {
+      "first": 87,
+      "early": false,
+      "third": true,
+      "missed": false
+    },
+    "sudden_overrun": {
+      "first": null,
+      "early": false,
+      "third": true,
+      "missed": true
+    },
+    "jump_overrun": {
+      "first": null,
+      "early": false,
+      "third": true,
+      "missed": true
+    }
+  }
+}

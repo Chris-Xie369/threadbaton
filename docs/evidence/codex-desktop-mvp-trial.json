@@ -1,0 +1,45 @@
+{
+  "platform": "codex-desktop-app-server-mvp",
+  "isolated_project": true,
+  "project_shape": [
+    "README.md",
+    "src/app.py",
+    ".threadbaton.json"
+  ],
+  "paths": {
+    "configuration_enabled": {
+      "configured_mode": "automatic",
+      "effective_mode": "automatic",
+      "desktop_bridge": "app-server",
+      "availability": "app_server_isolated_rehearsal",
+      "passed": true
+    },
+    "automatic_handoff_success": {
+      "matched": true,
+      "read_only_denied": true,
+      "workspace_write_allowed": true,
+      "turn_interrupt_verified": true,
+      "thread_resume_verified": true,
+      "resume_downgraded_to_read_only": true,
+      "desktop_bridge_verified": true,
+      "attached_existing_desktop_app": false,
+      "passed": true
+    },
+    "automatic_failure_fallback": {
+      "effective_mode": "manual",
+      "reason": "desktop_bridge_unavailable",
+      "missing": [
+        "codex_app_server"
+      ],
+      "passed": true
+    },
+    "user_switched_to_manual": {
+      "configured_mode": "manual",
+      "effective_mode": "manual",
+      "reason": null,
+      "passed": true
+    }
+  },
+  "user_project_touched": false,
+  "matched": true
+}

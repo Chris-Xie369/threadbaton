@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-20",
+  "cli_version": "2.1.347 (Claude Code)",
+  "isolated_cli_help": {
+    "session_id": true,
+    "resume": true,
+    "fork_session": true,
+    "background": true,
+    "stop": true,
+    "agents_json": true,
+    "tools_selection": true,
+    "permission_modes": true
+  },
+  "threadbaton_adapter": {
+    "stable_hook_id": true,
+    "callback_restart_replay": true,
+    "duplicate_post_is_ignored": true,
+    "automatic_mode": "capability_gated",
+    "required_host_capabilities": [
+      "retire_old",
+      "create_clean_read_only",
+      "review_read_only",
+      "grant_write",
+      "fence_old"
+    ],
+    "unverified_host_defaults_to": "manual"
+  },
+  "isolated_live_probe": {
+    "temporary_config": true,
+    "temporary_worktree": true,
+    "credentials_copied": false,
+    "result": "blocked",
+    "reason": "no_credential",
+    "automatic_handoff_enabled": false
+  }
+}

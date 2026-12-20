@@ -1,0 +1,16 @@
+{"ms": 1259, "event": "start", "writer": "A", "version": "codex-cli 0.177.4", "model": "gpt-6.3-astra"}
+{"ms": 7039, "event": "usage", "phase": "request", "last": 12023, "input": 11972, "output": 51, "cumulative": 12023, "window": 26600}
+{"ms": 14606, "event": "usage", "phase": "request", "last": 12828, "input": 12531, "output": 297, "cumulative": 24851, "window": 26600}
+{"ms": 16184, "event": "usage", "phase": "request", "last": 12857, "input": 12852, "output": 5, "cumulative": 37708, "window": 26600}
+{"ms": 16195, "event": "sample", "count": 0, "actions": [], "used_percent": 5.86986301369863, "display_remaining": 94}
+{"ms": 16250, "event": "checkpoint", "writer": "A", "only_record_changed": true}
+{"ms": 21903, "event": "usage", "phase": "compacting", "last": 14725, "input": 0, "output": 0, "cumulative": 37708, "window": 26600}
+{"ms": 21906, "event": "compact", "count": 1, "actions": []}
+{"ms": 28063, "event": "usage", "phase": "compacting", "last": 15599, "input": 0, "output": 0, "cumulative": 37708, "window": 26600}
+{"ms": 28065, "event": "compact", "count": 2, "actions": ["prepare"]}
+{"ms": 32234, "event": "usage", "phase": "request", "last": 23507, "input": 23502, "output": 5, "cumulative": 61215, "window": 26600}
+{"ms": 32239, "event": "sample", "count": 2, "actions": ["warn"], "used_percent": 78.81506849315069, "display_remaining": 21}
+{"ms": 32329, "event": "retired", "writer": null, "old_group_exited": true, "post_hooks": 2}
+{"ms": 32368, "event": "created", "creates": 1, "empty_history": true, "fork": false, "read_only": true, "writer": null}
+{"ms": 45845, "event": "confirmed", "writer": null, "task": "demo-export", "number": 3, "version": 2, "unchanged": true}
+{"ms": 45849, "event": "crashed", "writer": null, "signal": 9, "old_target_exited": true}

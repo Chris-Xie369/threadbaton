@@ -1,0 +1,124 @@
+[
+  {
+    "command": "init",
+    "exit": 0,
+    "last": {
+      "initialized": true,
+      "limit": 2,
+      "threshold": 75
+    }
+  },
+  {
+    "command": "record",
+    "exit": 0,
+    "last": {
+      "line": 5,
+      "mode": "observe",
+      "reason": null,
+      "count": 1,
+      "percent": null,
+      "last_compact": 10,
+      "usage_seq": null,
+      "overruns": 0,
+      "draft": null,
+      "warned": false,
+      "task_state": "active",
+      "checkpoint": "D2",
+      "slot": "free",
+      "actions": [],
+      "created": 0
+    }
+  },
+  {
+    "command": "record",
+    "exit": 0,
+    "last": {
+      "line": 2,
+      "mode": "observe",
+      "reason": null,
+      "count": 1,
+      "percent": null,
+      "last_compact": 10,
+      "usage_seq": null,
+      "overruns": 0,
+      "draft": null,
+      "warned": false,
+      "task_state": "active",
+      "checkpoint": "D2",
+      "slot": "free",
+      "actions": [],
+      "created": 0
+    }
+  },
+  {
+    "command": "record",
+    "exit": 0,
+    "last": {
+      "line": 8,
+      "mode": "observe",
+      "reason": "duplicate",
+      "count": 2,
+      "percent": 79.0,
+      "last_compact": 20,
+      "usage_seq": 23,
+      "overruns": 0,
+      "draft": {
+        "seq": 20,
+        "ref": "D2"
+      },
+      "warned": true,
+      "task_state": "active",
+      "checkpoint": "D2",
+      "slot": "free",
+      "actions": [],
+      "created": 0
+    }
+  },
+  {
+    "command": "status",
+    "exit": 0,
+    "last": {
+      "mode": "observe",
+      "reason": null,
+      "count": 2,
+      "percent": 79.0,
+      "last_compact": 20,
+      "usage_seq": 23,
+      "overruns": 0,
+      "draft": {
+        "seq": 20,
+        "ref": "D2"
+      },
+      "warned": true,
+      "task_state": "active",
+      "checkpoint": "D2",
+      "slot": "free",
+      "actions": [],
+      "created": 0
+    }
+  },
+  {
+    "command": "status",
+    "exit": 2,
+    "last": {
+      "mode": "manual",
+      "reason": "storage_unavailable",
+      "count": null,
+      "percent": null,
+      "actions": [],
+      "created": 0
+    }
+  },
+  {
+    "command": "init",
+    "exit": 2,
+    "last": {
+      "mode": "manual",
+      "reason": "already_initialized",
+      "count": null,
+      "percent": null,
+      "actions": [],
+      "created": 0
+    }
+  }
+]

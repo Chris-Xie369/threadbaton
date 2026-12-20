@@ -1,0 +1,59 @@
+{
+  "platform": "codex-app-server",
+  "isolated": true,
+  "user_project_touched": false,
+  "isolated_lab_write_test": true,
+  "thread_start": {
+    "read_only": {
+      "verified": true,
+      "thread_id": "01a29241-0058-70d0-9530-8c7d51e6e95d",
+      "sandbox": {
+        "type": "readOnly",
+        "networkAccess": false
+      },
+      "approval_policy": "never"
+    },
+    "workspace_write": {
+      "verified": true,
+      "thread_id": "01a29241-2648-7d53-94ed-6568773ef90c",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writableRoots": [],
+        "networkAccess": false,
+        "excludeTmpdirEnvVar": false,
+        "excludeSlashTmp": false
+      },
+      "approval_policy": "never"
+    }
+  },
+  "write_control": {
+    "read_only_denied": true,
+    "workspace_write_allowed": true
+  },
+  "turn_interrupt": {
+    "verified": true,
+    "thread_id": "01a29241-2648-7d53-94ed-6568773ef90c",
+    "turn_id": "01a29241-3d3d-7df2-bf0d-749c8661fce4",
+    "result": {}
+  },
+  "thread_resume": {
+    "verified": true,
+    "thread_id": "01a29241-2648-7d53-94ed-6568773ef90c",
+    "sandbox_returned": {
+      "type": "readOnly",
+      "networkAccess": false
+    },
+    "sandbox_preserved": false,
+    "sandbox_downgraded_to_read_only": true,
+    "approval_policy_preserved": true
+  },
+  "desktop_bridge": {
+    "verified": true,
+    "adapter": "app-server-backed-desktop",
+    "attached_existing_desktop_app": false,
+    "automatic_handoff": "enabled",
+    "fallback_mode": null,
+    "reason": null
+  },
+  "matched": true
+}

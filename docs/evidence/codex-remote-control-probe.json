@@ -1,0 +1,32 @@
+{
+  "platform": "codex-remote-control",
+  "start": {
+    "returncode": 1,
+    "connection_error": true
+  },
+  "daemon": {
+    "returncode": 0,
+    "identity": {
+      "status": "running",
+      "backend": "pid",
+      "managedCodexVersion": "0.177.4",
+      "cliVersion": "0.177.4",
+      "appServerVersion": "0.177.4"
+    }
+  },
+  "pair": {
+    "returncode": 0,
+    "available": true,
+    "environment_id_present": true,
+    "expires_at_present": true
+  },
+  "existing_desktop_session": {
+    "target_discovery": false,
+    "attach_control": false,
+    "writer_ownership_transfer": false,
+    "automatic_handoff": "blocked",
+    "fallback_mode": "manual"
+  },
+  "pairing_secret_retained": false,
+  "user_project_touched": false
+}

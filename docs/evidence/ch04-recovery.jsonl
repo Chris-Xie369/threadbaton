@@ -1,0 +1,21 @@
+{"ms": 1604, "event": "start", "writer": "A", "version": "codex-cli 0.177.4", "model": "gpt-6.3-astra"}
+{"ms": 9094, "event": "usage", "phase": "request", "last": 12032, "input": 11972, "output": 60, "cumulative": 12032, "window": 26600}
+{"ms": 16533, "event": "usage", "phase": "request", "last": 12839, "input": 12540, "output": 299, "cumulative": 24871, "window": 26600}
+{"ms": 18124, "event": "usage", "phase": "request", "last": 12868, "input": 12863, "output": 5, "cumulative": 37739, "window": 26600}
+{"ms": 18130, "event": "sample", "count": 0, "actions": [], "used_percent": 5.945205479452055, "display_remaining": 94}
+{"ms": 18225, "event": "checkpoint", "writer": "A", "only_record_changed": true}
+{"ms": 22717, "event": "usage", "phase": "compacting", "last": 14702, "input": 0, "output": 0, "cumulative": 37739, "window": 26600}
+{"ms": 22720, "event": "compact", "count": 1, "actions": []}
+{"ms": 25970, "event": "usage", "phase": "compacting", "last": 15515, "input": 0, "output": 0, "cumulative": 37739, "window": 26600}
+{"ms": 25972, "event": "compact", "count": 2, "actions": ["prepare"]}
+{"ms": 27872, "event": "usage", "phase": "request", "last": 23431, "input": 23426, "output": 5, "cumulative": 61170, "window": 26600}
+{"ms": 27881, "event": "sample", "count": 2, "actions": ["warn"], "used_percent": 78.29452054794521, "display_remaining": 22}
+{"ms": 27988, "event": "retired", "writer": null, "old_group_exited": true, "post_hooks": 2}
+{"ms": 28048, "event": "created", "creates": 1, "empty_history": true, "fork": false, "read_only": true, "writer": null}
+{"ms": 40248, "event": "confirmed", "writer": null, "task": "demo-export", "number": 3, "version": 2, "unchanged": true}
+{"ms": 40256, "event": "crashed", "writer": null, "signal": 9, "old_target_exited": true}
+{"ms": 40360, "event": "recovered", "writer": null, "same_target": true, "read_only": true, "prior_turns": 1, "ack_matches": true, "additional_creates": 0}
+{"ms": 40489, "event": "transferred", "writer": "B", "generation": 2, "old_denied": true}
+{"ms": 59664, "event": "verified", "tests": ["test_default_csv", "test_empty_csv", "test_empty_jsonl", "test_explicit_jsonl", "test_non_ascii_csv", "test_non_ascii_jsonl"], "user_files_preserved": true, "r17_unchanged": true}
+{"ms": 59666, "event": "finished", "writer": null, "changed": ["demo-list/export.py", "demo-list/tests/test_export.py"], "located": true, "target_turns": 2, "old_count": 2, "before_third": true}
+{"ms": 59786, "event": "cleanup", "removed": true}

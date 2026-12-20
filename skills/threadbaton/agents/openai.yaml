@@ -1,0 +1,4 @@
+interface:
+  display_name: "ThreadBaton（接棒）"
+  short_description: "为长任务整理本地交接记录，或在新会话只读核对后安全接手"
+  default_prompt: "请用 $threadbaton 整理当前任务的交接记录，给出新会话可复制的只读接手提示。"

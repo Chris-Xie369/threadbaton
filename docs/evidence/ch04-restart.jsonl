@@ -1,0 +1,26 @@
+{"ms": 1556, "event": "start", "natural": false, "control": false, "fixture": "1e984e659d2438cf", "writer": "A", "version": "codex-cli 0.177.4", "model": "gpt-6.3-astra"}
+{"ms": 9010, "event": "usage", "phase": "request", "last": 11866, "input": 11809, "output": 57, "cumulative": 11866, "window": 26600}
+{"ms": 16685, "event": "usage", "phase": "request", "last": 12684, "input": 12374, "output": 310, "cumulative": 24550, "window": 26600}
+{"ms": 19200, "event": "usage", "phase": "request", "last": 12713, "input": 12708, "output": 5, "cumulative": 37263, "window": 26600}
+{"ms": 19211, "event": "sample", "count": 0, "actions": [], "used_percent": 4.883561643835616, "display_remaining": 95}
+{"ms": 19269, "event": "checkpoint", "writer": "A", "only_record_changed": true}
+{"ms": 23850, "event": "usage", "phase": "compacting", "last": 14549, "input": 0, "output": 0, "cumulative": 37263, "window": 26600}
+{"ms": 23854, "event": "compact", "trigger": "manual", "count": 1, "actions": []}
+{"ms": 27902, "event": "usage", "phase": "compacting", "last": 14513, "input": 0, "output": 0, "cumulative": 37263, "window": 26600}
+{"ms": 27903, "event": "compact", "trigger": "manual", "count": 2, "actions": ["prepare"]}
+{"ms": 29742, "event": "usage", "phase": "request", "last": 22212, "input": 22207, "output": 5, "cumulative": 59475, "window": 26600}
+{"ms": 29748, "event": "sample", "count": 2, "actions": [], "used_percent": 69.94520547945206, "display_remaining": 30}
+{"ms": 32354, "event": "usage", "phase": "request", "last": 23821, "input": 23816, "output": 5, "cumulative": 83296, "window": 26600}
+{"ms": 32363, "event": "sample", "count": 2, "actions": ["warn"], "used_percent": 80.96575342465754, "display_remaining": 19}
+{"ms": 32367, "event": "decision", "tokens": 83296, "audit_reads": 0}
+{"ms": 32454, "event": "retired", "writer": null, "old_group_exited": true, "post_hooks": 2}
+{"ms": 32482, "event": "created", "creates": 1, "empty_history": true, "fork": false, "read_only": true, "writer": null}
+{"ms": 46979, "event": "confirmed", "writer": null, "task": "demo-export", "number": 3, "version": 2, "unchanged": true}
+{"ms": 46983, "event": "crashed", "writer": null, "signal": 9, "old_target_exited": true}
+{"ms": 47058, "event": "controller_exit", "stage": "prepare", "exit_code": 71}
+{"ms": 200, "event": "recovered", "same_target": true, "extra_creates": 0, "writer": "B"}
+{"ms": 7316, "event": "write_interrupted", "server_exited": true, "turn_completion_received": false}
+{"ms": 54430, "event": "controller_exit", "stage": "dispatch", "exit_code": 72}
+{"ms": 19, "event": "manual_review", "writer": null, "phase": "uncertain", "append_count": 1, "replay_denied": true, "other_files_unchanged": true, "index_unchanged": true}
+{"ms": 54507, "event": "controller_exit", "stage": "reconcile", "exit_code": 0}
+{"ms": 54581, "event": "cleanup", "removed": true}

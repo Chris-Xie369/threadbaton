@@ -1,0 +1,21 @@
+{
+  "cli_version": "codex-cli 0.177.4",
+  "isolated_home": true,
+  "isolated_worktree": true,
+  "threshold_during_tool": true,
+  "safe_point": true,
+  "auto_transfer": true,
+  "b_write": true,
+  "creates": 1,
+  "timeline": [
+    "threshold_seen",
+    "safe_point",
+    "creating",
+    "readonly_review",
+    "transfer_ready",
+    "working_new",
+    "working_new_write"
+  ],
+  "event_count": 202,
+  "cleanup": true
+}

@@ -1,0 +1,101 @@
+{
+  "version": "2.1.347 (Claude Code)",
+  "timeline": [
+    {
+      "ms": 0,
+      "event": "status",
+      "phase": "empty",
+      "percent": null,
+      "size": 1000000,
+      "current": false,
+      "actions": []
+    },
+    {
+      "ms": 21351,
+      "event": "status",
+      "phase": "empty",
+      "percent": null,
+      "size": 1000000,
+      "current": false,
+      "actions": []
+    },
+    {
+      "ms": 22529,
+      "event": "status",
+      "phase": "observed",
+      "percent": 0,
+      "size": 1000000,
+      "current": true,
+      "actions": []
+    },
+    {
+      "ms": 23257,
+      "event": "status",
+      "phase": "observed",
+      "percent": 0,
+      "size": 1000000,
+      "current": true,
+      "actions": []
+    },
+    {
+      "ms": 23871,
+      "event": "PreCompact",
+      "trigger": "manual",
+      "count": 0,
+      "actions": []
+    },
+    {
+      "ms": 39711,
+      "event": "PostCompact",
+      "trigger": "manual",
+      "count": 1,
+      "actions": []
+    },
+    {
+      "ms": 40165,
+      "event": "status",
+      "phase": "empty",
+      "percent": null,
+      "size": 1000000,
+      "current": false,
+      "actions": []
+    },
+    {
+      "ms": 47214,
+      "event": "status",
+      "phase": "observed",
+      "percent": 0,
+      "size": 1000000,
+      "current": true,
+      "actions": []
+    },
+    {
+      "ms": 50131,
+      "event": "PreCompact",
+      "trigger": "manual",
+      "count": 1,
+      "actions": []
+    },
+    {
+      "ms": 66122,
+      "event": "PostCompact",
+      "trigger": "manual",
+      "count": 2,
+      "actions": [
+        "prepare"
+      ]
+    },
+    {
+      "ms": 66568,
+      "event": "status",
+      "phase": "empty",
+      "percent": null,
+      "size": 1000000,
+      "current": false,
+      "actions": []
+    }
+  ],
+  "local_count": 2,
+  "percentage_enabled": false,
+  "removed": true
+}

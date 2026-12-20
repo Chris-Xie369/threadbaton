@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-19",
+  "unchanged": {
+    "config.toml": true,
+    "hooks.json": true,
+    "settings.json": true,
+    ".claude.json": true
+  },
+  "temporary_home_removed": [
+    true,
+    true,
+    true
+  ],
+  "scratch_removed": true,
+  "codex_clean_hooks": 0,
+  "codex_clean_server_stopped": true,
+  "codex_login_check": "ok",
+  "claude_help_and_version_check": "ok"
+}

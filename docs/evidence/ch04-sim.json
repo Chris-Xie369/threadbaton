@@ -1,0 +1,218 @@
+{
+  "04-A-no-enabled": {
+    "mode": "manual",
+    "checkpoint": "D2",
+    "creates": 0
+  },
+  "04-A-no-capable": {
+    "mode": "manual",
+    "checkpoint": "D2",
+    "creates": 0
+  },
+  "04-B": [
+    {
+      "phase": "working",
+      "writer": "A",
+      "generation": 1,
+      "number": 0,
+      "version": 1,
+      "idle": 0,
+      "creates": 0,
+      "queries": 0
+    },
+    {
+      "phase": "draining",
+      "writer": null,
+      "generation": 1,
+      "number": 1,
+      "version": 1,
+      "idle": 0,
+      "creates": 0,
+      "queries": 0
+    },
+    {
+      "phase": "review",
+      "writer": null,
+      "generation": 1,
+      "number": 1,
+      "version": 1,
+      "idle": 0,
+      "creates": 1,
+      "queries": 0
+    },
+    {
+      "phase": "working",
+      "writer": "B1",
+      "generation": 2,
+      "number": 1,
+      "version": 1,
+      "idle": 1,
+      "creates": 1,
+      "queries": 1
+    }
+  ],
+  "04-C": [
+    {
+      "phase": "creating",
+      "writer": null,
+      "generation": 1,
+      "number": 1,
+      "version": 1,
+      "idle": 0,
+      "creates": 1,
+      "queries": 1
+    },
+    {
+      "phase": "working",
+      "writer": "B1",
+      "generation": 2,
+      "number": 1,
+      "version": 1,
+      "idle": 1,
+      "creates": 1,
+      "queries": 3
+    }
+  ],
+  "04-D": {
+    "preparing-pause": {
+      "phase": "stopped",
+      "writer": null,
+      "generation": 1,
+      "number": 0,
+      "version": 2,
+      "idle": 0,
+      "creates": 0,
+      "queries": 0
+    },
+    "preparing-cancel": {
+      "phase": "stopped",
+      "writer": null,
+      "generation": 1,
+      "number": 0,
+      "version": 2,
+      "idle": 0,
+      "creates": 0,
+      "queries": 0
+    },
+    "preparing-revise": {
+      "phase": "working",
+      "writer": "B1",
+      "generation": 2,
+      "number": 1,
+      "version": 2,
+      "idle": 1,
+      "creates": 1,
+      "queries": 1
+    },
+    "preparing-revoke": {
+      "phase": "stopped",
+      "writer": null,
+      "generation": 1,
+      "number": 0,
+      "version": 2,
+      "idle": 0,
+      "creates": 0,
+      "queries": 0
+    },
+    "creating-pause": {
+      "phase": "stopped",
+      "writer": null,
+      "generation": 1,
+      "number": 1,
+      "version": 2,
+      "idle": 0,
+      "creates": 1,
+      "queries": 0
+    },
+    "creating-cancel": {
+      "phase": "stopped",
+      "writer": null,
+      "generation": 1,
+      "number": 1,
+      "version": 2,
+      "idle": 0,
+      "creates": 1,
+      "queries": 0
+    },
+    "creating-revise": {
+      "phase": "working",
+      "writer": "B1",
+      "generation": 2,
+      "number": 1,
+      "version": 2,
+      "idle": 1,
+      "creates": 1,
+      "queries": 1
+    },
+    "creating-revoke": {
+      "phase": "stopped",
+      "writer": null,
+      "generation": 1,
+      "number": 1,
+      "version": 2,
+      "idle": 0,
+      "creates": 1,
+      "queries": 0
+    },
+    "confirmed-pause": {
+      "phase": "stopped",
+      "writer": null,
+      "generation": 1,
+      "number": 1,
+      "version": 2,
+      "idle": 0,
+      "creates": 1,
+      "queries": 0
+    },
+    "confirmed-cancel": {
+      "phase": "stopped",
+      "writer": null,
+      "generation": 1,
+      "number": 1,
+      "version": 2,
+      "idle": 0,
+      "creates": 1,
+      "queries": 0
+    },
+    "confirmed-revise": {
+      "phase": "working",
+      "writer": "B1",
+      "generation": 2,
+      "number": 1,
+      "version": 2,
+      "idle": 1,
+      "creates": 1,
+      "queries": 1
+    },
+    "confirmed-revoke": {
+      "phase": "stopped",
+      "writer": null,
+      "generation": 1,
+      "number": 1,
+      "version": 2,
+      "idle": 0,
+      "creates": 1,
+      "queries": 0
+    }
+  },
+  "04-E-done": {
+    "phase": "stopped",
+    "writer": null,
+    "generation": 1,
+    "number": 0,
+    "version": 2,
+    "idle": 0,
+    "creates": 0,
+    "queries": 0
+  },
+  "04-E-idle": {
+    "phase": "blocked",
+    "writer": null,
+    "generation": 3,
+    "number": 2,
+    "version": 1,
+    "idle": 2,
+    "creates": 2,
+    "queries": 2
+  }
+}

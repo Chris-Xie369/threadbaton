@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-20",
+  "platform": "codex-desktop",
+  "acceptance": "isolated_capability_probe",
+  "event_observation": "diagnostic_only",
+  "old_session_stop": false,
+  "clean_desktop_session_creation": false,
+  "readonly_review_control": false,
+  "write_lease_control": false,
+  "automatic_handoff": "blocked",
+  "fallback_mode": "manual",
+  "reason": "desktop_host_control_unverified",
+  "project_touched": false
+}

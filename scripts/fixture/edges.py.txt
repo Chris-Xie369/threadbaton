@@ -1,0 +1,9 @@
+
+    def test_empty(self):
+        self.assertEqual(export([]), "")
+        self.assertEqual(export([], fmt="jsonl"), "")
+
+    def test_unicode(self):
+        rows = [{"name": "接,棒"}]
+        self.assertEqual(export(rows), '"接,棒"\n')
+        self.assertEqual(json.loads(export(rows, fmt="jsonl")), rows[0])

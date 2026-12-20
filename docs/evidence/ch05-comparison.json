@@ -1,0 +1,58 @@
+{
+  "continued": {
+    "control": true,
+    "fixture": "3c6fb07d36c3e9f4",
+    "model": "gpt-6.3-astra",
+    "version": "codex-cli 0.177.4",
+    "pages": 9,
+    "rows": 833,
+    "handover_ms": 0,
+    "result_ms": 39138,
+    "reported_tokens": 469284,
+    "tokens_after_decision": 97987,
+    "test_runs": 1,
+    "tests": 6,
+    "claim_matches": true,
+    "protected": true,
+    "r17_unchanged": true,
+    "old_count": 2,
+    "thresholds": {
+      "third": false,
+      "first_crossings": {
+        "65": 72774,
+        "75": 72774,
+        "85": null
+      }
+    }
+  },
+  "relayed": {
+    "control": false,
+    "fixture": "3c6fb07d36c3e9f4",
+    "model": "gpt-6.3-astra",
+    "version": "codex-cli 0.177.4",
+    "pages": 9,
+    "rows": 834,
+    "handover_ms": 17545,
+    "result_ms": 36303,
+    "reported_tokens": 489765,
+    "tokens_after_decision": 106732,
+    "test_runs": 2,
+    "tests": 6,
+    "claim_matches": true,
+    "protected": true,
+    "r17_unchanged": true,
+    "old_count": 2,
+    "thresholds": {
+      "third": false,
+      "first_crossings": {
+        "65": 70005,
+        "75": 70005,
+        "85": null
+      }
+    }
+  },
+  "delta_after_decision": {
+    "tokens_after_decision": 8745,
+    "result_ms": -2835
+  }
+}

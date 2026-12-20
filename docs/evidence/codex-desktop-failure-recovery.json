@@ -1,0 +1,10 @@
+{
+  "platform": "codex-desktop",
+  "new_session_created": true,
+  "readonly_review_result": "READONLY_REVIEW_FAILED",
+  "writer_grant_sent": false,
+  "fallback_mode": "manual",
+  "main_project_touched": false,
+  "worktree_clean_after_trial": true,
+  "note": "A real Desktop session intentionally returned a failed read-only review marker. ThreadBaton stopped before any write authorization and the project remained unchanged."
+}
