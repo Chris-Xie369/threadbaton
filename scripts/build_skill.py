@@ -16,6 +16,7 @@ def build(dest):
             "卸载.command",
             "先读我.txt",
             "threadbaton/SKILL.md",
+            "threadbaton/scripts/commands.py",
             "threadbaton/agents/openai.yaml",
         ):
             folder = "skills" if name.startswith("threadbaton/") else "packaging/macos"

@@ -15,8 +15,9 @@ if [[ -e "$dest" || -L "$dest" ]]; then
   exit 1
 fi
 mkdir "$dest"
-mkdir "$dest/agents"
+mkdir "$dest/agents" "$dest/scripts"
+cp threadbaton/scripts/commands.py "$dest/scripts/"
 cp threadbaton/agents/openai.yaml "$dest/agents/"
 cp threadbaton/SKILL.md "$dest/"
 echo "已安装到 $dest"
-echo '在 Codex 打开该项目，输入 $threadbaton 自检'
+echo '在 Codex 打开该项目，输入 $threadbaton help'

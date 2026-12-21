@@ -1,18 +1,18 @@
-ThreadBaton 接棒   0.3.1-preview.1   |   Codex 桌面端 · macOS
+ThreadBaton 接棒   0.3.1-preview.2   |   Codex 桌面端 · macOS
 ──────────────────────────────────────
-换个聊天，接着干。当前版本由你决定何时交接、何时允许写入。
+换个聊天，接着干。默认手动交接，也可选择辅助或自动模式。
 
 01   安装到一个项目
 
 解压后保留整个文件夹。双击「安装.command」，选择 Codex 正在开发的项目根目录。
-安装器只复制两个文件到该项目的 .agents/skills/threadbaton/。
+安装器只复制三个文件到该项目的 .agents/skills/threadbaton/。
 无需 Python、管理员权限或 API 密钥。已有同名目录会停止，不覆盖原文件。
 若 macOS 阻止脚本，请使用下方手动安装方式，不必更改系统安全设置。
 
 手动安装   在 Finder 项目目录按 Command + Shift + . 显示隐藏文件。
 创建 .agents 文件夹，里面创建 skills，把包里的整个 threadbaton 文件夹复制进去。
 已有同名文件夹请先核对，勿覆盖。最终应有 .agents/skills/threadbaton/SKILL.md。
-Git 项目中会出现两个新文件。本地试用时不要把它们一起提交。
+Git 项目中会出现三个新文件。本地试用时不要把它们一起提交。
 
 02   自检
 
@@ -24,16 +24,18 @@ $threadbaton 自检
 如果没识别，先在同项目新开一个聊天，仍未识别再重启 Codex。
 需要保留原聊天时，可以直接发送“请读取 .agents/skills/threadbaton/SKILL.md 并按自检口令执行”。
 
-模式配置   不需要手动打开配置文件。在 Codex 会话中使用 `$threadbaton 设置模式 manual`、`$threadbaton 设置模式 assisted` 或 `$threadbaton 自动接棒`。查看当前配置使用 `$threadbaton 查看模式`。当前自动接棒保持同一 Codex Desktop 界面。
+在 Codex 聊天框输入以下口令。模式保存在项目根目录的 `.threadbaton.json`，只影响这个项目。首次设置会绑定当前界面。升级时先用旧包卸载，再安装新版，配置会保留。
 
-```json
-{
-  "agent": "codex",
-  "surface": "desktop",
-  "mode": "manual",
-  "allow_cross_surface": false
-}
-```
+| 口令 | 用途 |
+| --- | --- |
+| `$threadbaton help` | 查看帮助 |
+| `$threadbaton status` | 查看配置模式、实际模式和降级原因 |
+| `$threadbaton mode manual` | 切换手动 |
+| `$threadbaton mode assisted` | 切换辅助 |
+| `$threadbaton mode automatic` | 切换自动 |
+| `$threadbaton handoff` | 按实际模式发起一次交接 |
+
+安装包自带配置工具，查看和保存模式需要 Python 3.9 或更高版本，无需下载源码。仍可使用中文「查看模式」「设置模式 assisted」「交接」。设置模式不会立即交接。宿主能力未确认时，自动偏好保留，实际按手动处理。中文「自动接棒」仍用于发起一次原生自动交接。
 
 03   第一次接棒
 
@@ -52,10 +54,10 @@ $threadbaton 准备交接
 
 04   停用和卸载
 
-双击「卸载.command」并选同一项目。仅移除与包内版本一致的两个文件。
-手动卸载时只移除自己安装的两个文件。保留自己的记录和其他 Skill。
+双击「卸载.command」并选同一项目。仅移除与包内版本一致的三个文件。
+手动卸载时只移除自己安装的三个文件。保留自己的记录和其他 Skill。
 若想保留安装但不触发，在当前请求中明确说明“这次不要使用 ThreadBaton”。
 
-这是 ThreadBaton 0.3.1-preview.1 项目级 Skill。不会常驻或偷偷修改项目，只在用户明确要求时执行交接。
+这是 ThreadBaton 0.3.1-preview.2 项目级 Skill。不会常驻或偷偷修改项目，只在用户明确要求时执行交接。
 只读等待依靠助手遵循指令，不能强制锁住文件。助手仍使用 Codex 自身的模型服务。
 本预览包采用 MIT 许可证，详见随包 LICENSE。未上架插件市场。

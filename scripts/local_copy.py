@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FILES = (
     "LICENSE",
     "skills/threadbaton/SKILL.md",
+    "skills/threadbaton/scripts/commands.py",
     "skills/threadbaton/agents/openai.yaml",
     "templates/HANDOFF.template.md",
     "templates/RESUME.md",

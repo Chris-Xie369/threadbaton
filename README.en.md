@@ -1,6 +1,6 @@
 # ThreadBaton
 
-[中文](README.md) · **English** · [Download for macOS](dist/ThreadBaton-0.3.1-preview.1-macOS.zip) · [Issues](https://github.com/Chris-Xie369/threadbaton/issues) · [MIT](LICENSE)
+[中文](README.md) · **English** · [Download for macOS](dist/ThreadBaton-0.3.1-preview.2-macOS.zip) · [Issues](https://github.com/Chris-Xie369/threadbaton/issues) · [MIT](LICENSE)
 
 ThreadBaton helps you move an unfinished coding task to a fresh Codex session. The new session checks the project first. You choose whether it waits, asks for confirmation, or continues immediately.
 
@@ -8,9 +8,9 @@ Suppose you fixed an export bug. Unit tests passed and integration tests are sti
 
 ## Your first handoff
 
-The current source preview is **0.3.1-preview.1**. Start with a manual handoff in Codex Desktop on macOS. The installer and Skill commands below use their original Chinese labels.
+The current source preview is **0.3.1-preview.2**. Start with a manual handoff in Codex Desktop on macOS. The installer uses Chinese labels. Chat commands support English and Chinese.
 
-1. Extract the [project Skill](dist/ThreadBaton-0.3.1-preview.1-macOS.zip), open **安装.command** (Install), and select the project root. It places two files under `.agents/skills/threadbaton/` in that project. Installation requires neither Python nor administrator privileges.
+1. Extract the [project Skill](dist/ThreadBaton-0.3.1-preview.2-macOS.zip), open **安装.command** (Install), and select the project root. It places three files under `.agents/skills/threadbaton/` in that project. Installation requires neither Python nor administrator privileges.
 2. Open the same project in Codex and send `$threadbaton 自检` (self-check). Verify the project, interface, and effective mode. If Codex cannot find the Skill, try a new chat in that project.
 3. Send `$threadbaton 准备交接` (prepare handoff) in the original chat. Review the record and remove credentials and unrelated details.
 4. Open a blank chat in the same project and working directory. Paste the entire block, including its first line, `$threadbaton 只读接手` (read-only review).
@@ -26,7 +26,18 @@ If macOS blocks the script, copy the extracted `threadbaton` folder into the pro
 | `assisted` | Asks whether to proceed and waits for confirmation | A reminder at each handoff |
 | `automatic` | Continues the next authorized step immediately | Clear scope and no competing writer |
 
-In Codex Desktop with native session creation available, send `$threadbaton 自动接棒` to initiate an automatic handoff. In projects with the helper scripts, use `$threadbaton 设置模式 assisted` to select assisted mode and `$threadbaton 查看模式` to check the effective mode. **The installer ships the Skill only.** The Python configuration tools live in the source repository. See [mode settings](docs/MODES.md).
+Enter these commands in Codex chat. The first mode change binds the project to the current interface and saves the preference in `.threadbaton.json` at the project root. To upgrade, uninstall with the previous package first. Your preference is preserved.
+
+| Command | Action |
+| --- | --- |
+| `$threadbaton help` | List commands |
+| `$threadbaton status` | Show configured mode, effective mode and fallback reason |
+| `$threadbaton mode manual` | Select manual mode |
+| `$threadbaton mode assisted` | Select assisted mode |
+| `$threadbaton mode automatic` | Select automatic mode |
+| `$threadbaton handoff` | Start a handoff in the effective mode |
+
+The installer includes the configuration helper. Reading and saving modes requires Python 3.9 or later and works without a source checkout. Chinese commands remain available. Selecting a mode does not start a handoff. If native support is unverified, the automatic preference is preserved but the session falls back to manual. [Mode details](docs/MODES.md)
 
 ## What travels with the task
 

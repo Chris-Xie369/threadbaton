@@ -1,5 +1,12 @@
 # ThreadBaton 变更记录
 
+## 0.3.1-preview.2 · 2026-12-21
+
+- 新增英文 help、status、mode、handoff 聊天口令，保留中文入口。设置模式与发起交接分开。
+- macOS 包和离线副本随附独立配置工具。卸载保留项目配置。详见[模式说明](MODES.md)。
+- [六条英文口令实测](evidence/desktop-commands.md)通过，自动交接后新会话独立完成只读任务。
+- macOS 包 SHA-256 为 `b6c1a42b9c21a6a9bbba87ef98772618b7ca6cd7226bb9b236de04bf1120629e`。
+
 ## 0.3.1-preview.1 · 2026-12-21
 
 - 归档上版 [Desktop 三模式真实任务验收](evidence/desktop-modes.md)，补齐中英文 README 和贡献指南。

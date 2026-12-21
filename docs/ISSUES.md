@@ -4,6 +4,7 @@
 
 | 编号 | 优先级 | 状态 | 问题 | 影响 | 处理和证据 |
 | --- | --- | --- | --- | --- | --- |
+| TB-29 | P1 | 已验证 | 安装包缺少模式脚本 | 普通项目无法保存模式 | 随包提供独立命令工具，见 `tests/test_package.py` |
 | TB-05 | P1 | 已降级 | Codex 真实窗口公式只校准到 CLI 0.177.4 | 其他版本不能启用百分比自动触发 | `docs/evidence/CH-04.md`，未知时手动 |
 | TB-06 | P1 | 处理中 | Claude Hook 本身没有 occurrence ID，已由控制器持久化生成稳定本地 ID | 自动接棒仍需真实宿主五项能力证明 | `threadbaton/claude.py`、`threadbaton/claude_relay.py`、`docs/evidence/CH-06.md` |
 | TB-07 | P1 | 部分验证 | 宿主和控制器同时中断后的更大范围恢复未覆盖 | 回执缺失时仍需人工核查 | `docs/evidence/CH-04-RECOVERY.md` |

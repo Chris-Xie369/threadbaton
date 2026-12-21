@@ -2,7 +2,7 @@
 
 ## 当前基线
 
-- 产品版本为 `0.3.1-preview.1`。
+- 产品版本为 `0.3.1-preview.2`。
 - 当前发布形态为 Codex 项目级 Skill 预览包。
 - 当前默认模式为手动交接。
 - 当前 MVP 只承诺 Codex Agent 的两个同界面目标。Codex CLI → Codex CLI 和 Codex 桌面端 → Codex 桌面端 分别验收。

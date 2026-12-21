@@ -1,6 +1,6 @@
 # ThreadBaton · 接棒
 
-**中文** · [English](README.en.md) · [下载 macOS 预览包](dist/ThreadBaton-0.3.1-preview.1-macOS.zip) · [反馈与建议](https://github.com/Chris-Xie369/threadbaton/issues) · [MIT](LICENSE)
+**中文** · [English](README.en.md) · [下载 macOS 预览包](dist/ThreadBaton-0.3.1-preview.2-macOS.zip) · [反馈与建议](https://github.com/Chris-Xie369/threadbaton/issues) · [MIT](LICENSE)
 
 ThreadBaton 帮你把没做完的编程任务交给一个全新的 Codex 会话。新会话先检查自己打开的项目，再根据你选择的模式决定何时动手。
 
@@ -8,9 +8,9 @@ ThreadBaton 帮你把没做完的编程任务交给一个全新的 Codex 会话�
 
 ## 第一次使用
 
-当前源码预览版为 **0.3.1-preview.1**。推荐先在 macOS 的 Codex Desktop 中做一次手动交接。
+当前源码预览版为 **0.3.1-preview.2**。推荐先在 macOS 的 Codex Desktop 中做一次手动交接。
 
-1. 下载并解压[项目级 Skill](dist/ThreadBaton-0.3.1-preview.1-macOS.zip)，双击「安装.command」，选择目标项目根目录。安装器只在该项目的 `.agents/skills/threadbaton/` 下放置两个文件。无需 Python 或管理员权限。
+1. 下载并解压[项目级 Skill](dist/ThreadBaton-0.3.1-preview.2-macOS.zip)，双击「安装.command」，选择目标项目根目录。安装器只在该项目的 `.agents/skills/threadbaton/` 下放置三个文件。无需 Python 或管理员权限。
 2. 在 Codex 打开同一项目，发送 `$threadbaton 自检`。检查回复中的项目名、界面和实际模式。首次加载失败时，在该项目新开聊天再试。
 3. 在原会话发送 `$threadbaton 准备交接`。检查生成的记录，移除凭据和无关信息。
 4. 在同一项目的相同工作目录新开空白聊天，粘贴完整区块，包括第一行 `$threadbaton 只读接手`。
@@ -26,7 +26,18 @@ ThreadBaton 帮你把没做完的编程任务交给一个全新的 Codex 会话�
 | 辅助 `assisted` | 主动询问你是否继续，确认后执行 | 希望每次交接都有确认提醒 |
 | 自动 `automatic` | 直接继续已授权的下一步 | 任务范围明确，旧端已停写 |
 
-在支持原生新会话的 Codex Desktop 中，发送 `$threadbaton 自动接棒` 可发起一次自动交接。若项目有配套脚本，可用 `$threadbaton 设置模式 assisted` 切换，用 `$threadbaton 查看模式` 核对实际模式。**安装包只安装 Skill**，完整的 Python 配置工具在源码仓库中。详见[模式与配置](docs/MODES.md)。
+在 Codex 聊天框输入以下口令。模式保存在项目根目录的 `.threadbaton.json`，只影响这个项目。首次设置会绑定当前界面。升级时先用旧包卸载，再安装新版，配置会保留。
+
+| 口令 | 用途 |
+| --- | --- |
+| `$threadbaton help` | 查看帮助 |
+| `$threadbaton status` | 查看配置模式、实际模式和降级原因 |
+| `$threadbaton mode manual` | 切换手动 |
+| `$threadbaton mode assisted` | 切换辅助 |
+| `$threadbaton mode automatic` | 切换自动 |
+| `$threadbaton handoff` | 按实际模式发起一次交接 |
+
+安装包自带配置工具，查看和保存模式需要 Python 3.9 或更高版本，无需下载源码。仍可使用中文「查看模式」「设置模式 assisted」「交接」。设置模式不会立即交接。宿主能力未确认时，自动偏好保留，实际按手动处理。中文「自动接棒」仍用于发起一次原生自动交接。 [详细说明](docs/MODES.md)
 
 ## 会传递什么
 
