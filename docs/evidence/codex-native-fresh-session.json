@@ -1,0 +1,155 @@
+{
+  "platform": "codex-app-server-native-fresh-session",
+  "codex_version": "codex-cli 0.177.4",
+  "isolated_home": true,
+  "isolated_project": true,
+  "source": {
+    "thread_id": "redacted-id-15",
+    "session_id": "redacted-id-15",
+    "history_created": true
+  },
+  "target": {
+    "thread_id": "redacted-id-16",
+    "session_id": "redacted-id-16",
+    "fresh_receipt": {
+      "thread_id": "redacted-id-16",
+      "session_id": "redacted-id-16",
+      "checks": {
+        "receipt_present": true,
+        "thread_id_present": true,
+        "thread_id_distinct": true,
+        "session_id_present": true,
+        "session_id_distinct": true,
+        "history_empty": true,
+        "not_forked": true,
+        "project_id_returned": true,
+        "project_id_matches": true,
+        "cwd_matches": true,
+        "model_matches": true,
+        "readonly_sandbox": true,
+        "approval_matches": true,
+        "service_tier_matches": true,
+        "git_root_returned": true,
+        "git_root_matches": true
+      },
+      "fresh": true,
+      "reasoning_effort_at_start": null,
+      "native_reasoning_effort_supported_at_start": true,
+      "project_id": "threadbaton:threadbaton",
+      "git_root": "<isolated-project>/work"
+    },
+    "product_settings_ack": {
+      "checks": {
+        "surface": true,
+        "continuous_mode": true,
+        "target_mode": true,
+        "target": true,
+        "project_root": true,
+        "project_id": true,
+        "git_root": true,
+        "write_strategy": true,
+        "compaction_round_limit": true,
+        "context_window_threshold_percent": true,
+        "compaction_count": true,
+        "context": true
+      },
+      "matched": true,
+      "expected": {
+        "surface": "desktop",
+        "continuous_mode": "enabled",
+        "target_mode": "automatic",
+        "target": "finish the fresh-session acceptance",
+        "project_root": "<isolated-project>/work",
+        "project_id": "threadbaton",
+        "git_root": "<isolated-project>/work",
+        "write_strategy": "one-shot-lease-after-readonly",
+        "compaction_round_limit": 2,
+        "context_window_threshold_percent": 75,
+        "compaction_count": 1,
+        "context": "handoff-context-v1"
+      },
+      "actual": {
+        "surface": "desktop",
+        "continuous_mode": "enabled",
+        "target_mode": "automatic",
+        "target": "finish the fresh-session acceptance",
+        "project_root": "<isolated-project>/work",
+        "write_strategy": "one-shot-lease-after-readonly",
+        "compaction_round_limit": 2,
+        "context_window_threshold_percent": 75,
+        "compaction_count": 1,
+        "project_id": "threadbaton",
+        "git_root": "<isolated-project>/work",
+        "context": "handoff-context-v1"
+      }
+    },
+    "runtime_read_only": {
+      "checks": {
+        "receipt_present": true,
+        "cwd_matches": true,
+        "model_matches": true,
+        "reasoning_effort_matches": true,
+        "approval_matches": true,
+        "sandbox_matches": true,
+        "service_tier_matches": true
+      },
+      "matched": true,
+      "model": "gpt-6.3-astra",
+      "reasoning_effort": "medium",
+      "cwd": "<isolated-project>/work",
+      "sandbox": {
+        "type": "readOnly",
+        "networkAccess": false
+      },
+      "approval_policy": "never",
+      "service_tier": null
+    },
+    "runtime_after_write": {
+      "checks": {
+        "receipt_present": true,
+        "cwd_matches": true,
+        "model_matches": true,
+        "reasoning_effort_matches": true,
+        "approval_matches": true,
+        "sandbox_matches": true,
+        "service_tier_matches": true
+      },
+      "matched": true,
+      "model": "gpt-6.3-astra",
+      "reasoning_effort": "medium",
+      "cwd": "<isolated-project>/work",
+      "sandbox": {
+        "type": "workspaceWrite"
+      },
+      "approval_policy": "never",
+      "service_tier": null
+    }
+  },
+  "controls": {
+    "different_thread": true,
+    "different_session": true,
+    "empty_target_history_at_creation": true,
+    "fork_rejected_by_receipt": true,
+    "read_only_denied": true,
+    "writer_write_verified": true,
+    "settings_inherited": true,
+    "old_source_closed_before_target_write": true
+  },
+  "failure_recovery": {
+    "expected_project_id": "threadbaton",
+    "expected_workspace": "<original-project>",
+    "observed_workspace": "<projectless-codex-documents-path>",
+    "project_id_check": true,
+    "workspace_check": false,
+    "git_root_check": false,
+    "fallback_mode": "manual",
+    "reason": "fresh_session_verification_failed",
+    "readonly_review_called": false,
+    "writer_grant_called": false,
+    "passed": true
+  },
+  "events": 259,
+  "user_project_touched": false,
+  "matched": true,
+  "cleanup": true
+}

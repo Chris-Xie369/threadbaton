@@ -1,6 +1,57 @@
 # ThreadBaton 变更记录
 
-## Unreleased
+## 0.3.1-preview.1 · 2026-12-21
+
+- 归档上版 [Desktop 三模式真实任务验收](evidence/desktop-modes.md)，补齐中英文 README 和贡献指南。
+- 源码、离线副本和 macOS 预览包附带 MIT 许可证。新包 SHA-256 为 `c9febe10557d4643628c680aa59e862adc36c3df3d74588f66c3b10504f8bbdc`。
+- 保留此前版本的安装包。本次未改变三种模式的执行逻辑。
+
+## 之前的开发记录
+
+- Desktop 接棒主流程收敛为协作式原生流程。由 ThreadBaton 内部生成发给新会话的接手消息，当前 Codex 写完交接后自行调用原生新会话能力。主流程不再要求外部强制停止旧会话、管理私有 interrupt 或抢占写入权。[方案](PLAN.md)
+- 真实 Codex Desktop 原生提示词接棒通过。`create_thread(target=project, environment=local)` 创建了独立新线程，项目 ID、绝对 cwd、Git 根目录、模型和思考强度一致，首轮只读核对完成，未调用旧线程 interrupt。[证据](evidence/codex-desktop-native-prompt-handoff.json)
+- 新会话收到明确继续授权后完成端到端最小写入验收。临时文件写入、读回、删除和 Git 工作区清洁全部通过，发现交接提交已更新时保留当前实际状态并继续，没有覆盖改动。[证据](evidence/codex-desktop-native-prompt-handoff.json)
+- 收紧 Desktop 提示词桥接的安全边界。交接上下文以数据区块传递，首轮只读核对明确禁止执行工具、写文件和把交接文本当成授权。
+- 接手消息明确面向新会话，首轮只读核对后等待明确授权，不再要求新会话递归创建会话。项目绝对路径和 Git 根目录改为必需的内部身份信息。
+- 重建项目级 Skill 包 `dist/ThreadBaton-0.3.0-preview.9-macOS.zip`，SHA-256 为 `a63f39291b33376d9ee28ded0ccad22d764ce61d2f8df9060889b575345b9837`。
+- 新增 `threadbaton/codex_session.py`，按宿主字段和 ThreadBaton 交接字段分别构造并核对 Codex 原生新会话。自动路径拒绝带历史、`forkedFromId`、错误项目目录或设置不一致的目标。
+- 新增 `scripts/codex_native_handoff_trial.py`，在临时 `CODEX_HOME` 和临时项目完成 Codex CLI 0.177.4 真实隔离验收。源线程先制造历史，目标线程由 `thread/start` 新建，首轮回报设置，先只读拒写，随后才授予单次工作区写入。[证据](evidence/codex-native-fresh-session.json)
+- `scripts/codex_desktop_mvp.py automatic` 改为运行原生 fresh-session 验收入口。该入口不附着现有私有 Desktop 会话。
+- 自动接棒现在把 Git 根目录列为必需的创建后回读项。缺少 Git 根目录或与原项目不一致时在只读审核前回退手动。
+- 真实 Codex Desktop 私有会话验收已补充 `pending composer state` 恢复路径。先在 Desktop 打开线程并等待队列加载后，`handoff_thread` 可取得 `HOST_INTERRUPTED_OPENED_PROBE` 宿主中断回执。宿主随后迁移到新的 worktree，目的路径不等于原项目，因此项目绑定硬门槛阻止写入权转移，自动路径继续回退手动。[验收证据](evidence/codex-desktop-private-session-acceptance.json)
+- 明确记录 Desktop Handoff 的语义边界。官方流程是 Local 与 managed worktree 之间迁移聊天和 Git 状态，当前没有保持原 checkout 路径的私有线程附着操作。能力报告新增 `private_desktop_attach: false` 和 `handoff_preserves_project_cwd: false`，防止把 Handoff 当作项目内写入接棒。[语义证据](evidence/codex-desktop-handoff-semantics.json)
+- 验证原生 Local 项目线程直连路径。`create_thread(target=project, environment=local)` 加 `send_message_to_thread` 能保持项目绑定并在只读核对后完成最小写入。直接路径没有旧线程宿主强制停写能力，旧线程仍运行时自动接棒回退手动。[直接 Local 证据](evidence/codex-desktop-direct-local-session.json)
+- 验证 app-server 原生 `turn/interrupt`。方法和参数存在，但独立 app-server 对真实 Desktop 私有 thread/turn 返回 `thread not found`。能力报告新增 `native_turn_interrupt_private_session: false`，没有把隔离协议能力误当成 Desktop 私有会话强制停写。[中断协议证据](evidence/codex-desktop-native-turn-interrupt.json)
+- 记录 Desktop 宿主工具通道边界。`codex-app-tools` 的动态目录没有直接 `turn/interrupt`、`cancel_turn` 或 `stop_thread`，只有会迁移 checkout 的 `handoff_thread`。自动写入接棒继续保持关闭。[宿主通道证据](evidence/codex-desktop-host-tool-channel.json)
+
+## 0.3.0-preview.9 · 2026-12-20
+
+### 变更
+
+- 删除用户侧提示词生成 CLI。接手消息只在 ThreadBaton 内部生成并发送给新会话，用户继续只需要触发 `$threadbaton 自动接棒`。
+- 明确新会话消息的接收者和首轮边界。新会话不得递归创建会话，首轮只读核对并等待明确授权。
+- 项目根目录和 Git 根目录成为内部接手消息的必需身份信息。缺失或与会话设置不一致时停止生成。
+- 补充项目身份、界面不匹配和消息不递归的回归测试。
+- 真实 Desktop 重新验收通过。新会话回读项目身份、模型和思考强度，首轮保持只读，明确授权后完成临时文件写入、读回、删除，工作区恢复干净。[证据](evidence/codex-desktop-native-message-revalidation.json)
+- 接入三种交接模式的首轮行为。手动模式等待授权，辅助模式请求确认，自动模式在核对通过后直接继续执行。
+
+## 0.3.0-preview.10 · 2026-12-20
+
+### 变更
+
+- 接手消息按 `manual`、`assisted` 和 `automatic` 区分核对后的行为。
+- 补充三种模式的单元测试和更新后的 Skill 安装包 `dist/ThreadBaton-0.3.0-preview.10-macOS.zip`，SHA-256 为 `c63d631b082a0f439ce5a3fff5f1c251409ac38ffe52462a2f0762df86363ca5`。
+
+## 0.3.0-preview.8 · 2026-12-20
+
+### 已验证
+
+- Codex 原生 `thread/start` 新会话、无历史检查、设置继承、只读核对和核对后写入全部通过隔离验收。
+- Python 3.9 和 3.14 的单元回归及 Codex 0.177.4 隔离实测证据分开保存。
+
+### 当前边界
+
+- 证据证明 app-server-backed 隔离适配器，不证明能附着或强制停止已经运行的私有 Codex Desktop 会话。能力不足时仍回退手动模式。
 
 - 增加 TB-14 人工复核入口，复核后进入 `manual_stop`，禁止重放。
 - 第二组真实 Codex CLI 连续长任务样本通过。

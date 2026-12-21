@@ -1,0 +1,72 @@
+{
+  "platform": "codex-desktop-native-prompt-handoff",
+  "host": "local",
+  "source_thread_id": "redacted-id-07",
+  "target_thread_id": "redacted-id-08",
+  "creation": {
+    "method": "codex_app.create_thread",
+    "target_type": "project",
+    "environment": "local",
+    "project_id": "redacted-id-01",
+    "project_path": "/Users/example/Workspace/Project/threadbaton",
+    "worktree_created": false,
+    "forked": false,
+    "old_history_copied": false
+  },
+  "prompt_bridge": {
+    "handoff_written_before_creation": true,
+    "native_new_session_requested": true,
+    "external_old_thread_interrupt": false,
+    "private_app_server_or_pipe_used": false
+  },
+  "target_metadata": {
+    "project_id": "redacted-id-01",
+    "cwd": "/Users/example/Workspace/Project/threadbaton",
+    "git_root": "/Users/example/Workspace/Project/threadbaton",
+    "model": "gpt-6.3-astra",
+    "reasoning_effort": "medium",
+    "host_id": "local",
+    "status_after_readonly_turn": "idle"
+  },
+  "readonly_ack": {
+    "turn_completed": true,
+    "project_binding_passed": true,
+    "cwd_matches_project": true,
+    "git_root_matches_project": true,
+    "settings_returned": true,
+    "independent_session_reported": true,
+    "no_old_chat_history_reported": true,
+    "files_changed": false,
+    "commit_created": false
+  },
+  "acceptance": {
+    "native_prompt_handoff": true,
+    "same_project": true,
+    "project_identity_verified": true,
+    "settings_verified": true,
+    "fallback_mode": null,
+    "conclusion": "Codex Desktop created a new independent local project thread from the handoff prompt, verified the original project identity and settings, continued after explicit authorization, completed a write/readback/cleanup probe, and left the project clean.",
+    "end_to_end_continuation": true,
+    "minimal_write_probe": true,
+    "worktree_clean_after_follow_up": true
+  },
+  "continuation": {
+    "authorized_follow_up_turn_id": "redacted-id-09",
+    "project_id": "redacted-id-01",
+    "cwd": "/Users/example/Workspace/Project/threadbaton",
+    "git_root": "/Users/example/Workspace/Project/threadbaton",
+    "observed_commit": "5faba8e build: package simplified Desktop handoff flow",
+    "stale_handoff_commit_detected": true,
+    "stale_handoff_commit_action": "reported_current_state_without_overwriting",
+    "probe_path": "work/threadbaton-native-prompt-probe.txt",
+    "write_content": "NATIVE_PROMPT_HANDOFF_WRITE_PROBE",
+    "write_succeeded": true,
+    "readback_succeeded": true,
+    "temporary_file_removed": true,
+    "git_status_after_cleanup": "## main",
+    "git_worktree_clean": true,
+    "project_code_modified": false,
+    "commit_created": false,
+    "additional_session_created": false
+  }
+}

@@ -1,4 +1,4 @@
-"""User-facing Codex Desktop MVP entry backed by an explicit app-server bridge."""
+"""User-facing Codex Desktop MVP entry backed by the native app-server path."""
 
 import argparse
 import json
@@ -24,12 +24,11 @@ def main(argv=None):
     if state["effective_mode"] != "automatic":
         print(json.dumps({"mode": "manual", "reason": state.get("reason"), **state}, ensure_ascii=False))
         return 2
-    report = ROOT / "docs" / "evidence" / "codex-appserver-lifecycle.json"
+    report = ROOT / "docs" / "evidence" / "codex-native-fresh-session.json"
     command = [
         sys.executable,
-        str(ROOT / "scripts" / "codex_appserver_lifecycle_probe.py"),
+        str(ROOT / "scripts" / "codex_native_handoff_trial.py"),
         "--live",
-        "--desktop-bridge",
         "--report",
         str(report),
     ]

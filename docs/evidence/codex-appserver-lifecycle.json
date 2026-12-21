@@ -6,7 +6,7 @@
   "thread_start": {
     "read_only": {
       "verified": true,
-      "thread_id": "01a29241-0058-70d0-9530-8c7d51e6e95d",
+      "thread_id": "legacy-id-01",
       "sandbox": {
         "type": "readOnly",
         "networkAccess": false
@@ -15,7 +15,7 @@
     },
     "workspace_write": {
       "verified": true,
-      "thread_id": "01a29241-2648-7d53-94ed-6568773ef90c",
+      "thread_id": "legacy-id-02",
       "sandbox": {
         "type": "workspaceWrite",
         "writableRoots": [],
@@ -32,13 +32,13 @@
   },
   "turn_interrupt": {
     "verified": true,
-    "thread_id": "01a29241-2648-7d53-94ed-6568773ef90c",
-    "turn_id": "01a29241-3d3d-7df2-bf0d-749c8661fce4",
+    "thread_id": "legacy-id-02",
+    "turn_id": "legacy-id-03",
     "result": {}
   },
   "thread_resume": {
     "verified": true,
-    "thread_id": "01a29241-2648-7d53-94ed-6568773ef90c",
+    "thread_id": "legacy-id-02",
     "sandbox_returned": {
       "type": "readOnly",
       "networkAccess": false

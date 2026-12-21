@@ -2,11 +2,11 @@
 
 ## 当前基线
 
-- 产品版本为 `0.3.0-preview.7`。
+- 产品版本为 `0.3.1-preview.1`。
 - 当前发布形态为 Codex 项目级 Skill 预览包。
 - 当前默认模式为手动交接。
 - 当前 MVP 只承诺 Codex Agent 的两个同界面目标。Codex CLI → Codex CLI 和 Codex 桌面端 → Codex 桌面端 分别验收。
-- Codex CLI 隔离自动接棒已经验证，Codex 桌面端自动接棒进入优先隔离验收。
+- Codex CLI 隔离自动接棒已经验证，Codex 桌面端原生 fresh-session 和设置继承已完成优先隔离验收。现有私有 Desktop 会话附着仍未证明。
 - 不自动跨 Codex 桌面端与 Codex CLI，也不自动跨 Agent。
 - 项目根目录的 `.threadbaton.json` 用于选择 Agent、界面和模式。缺少配置时使用手动模式。
 - 当前目录已建立 Git 仓库。提交按阶段进行，禁止把用户项目改动混入 ThreadBaton 提交。

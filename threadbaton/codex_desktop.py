@@ -177,6 +177,15 @@ def capability_report(bridge, executable="codex"):
         "available": available,
         "public_queue_available": queue_available,
         "public_queue_is_desktop_attach": False,
+        # The Desktop handoff control moves a chat between Local and a managed
+        # Git worktree. It is not an attach operation that preserves the
+        # original checkout path, so it cannot grant a private-session writer
+        # lease under ThreadBaton's project binding gate.
+        "private_desktop_attach": False,
+        "native_turn_interrupt_private_session": False,
+        "handoff_preserves_project_cwd": False,
+        "handoff_reason": "handoff_moves_between_local_and_managed_worktree",
+        "turn_interrupt_reason": "independent_app_server_cannot_see_desktop_owned_private_thread",
         "remote_control": remote_control,
         "desktop_handshake": desktop_handshake,
         "automatic_supported": enabled,

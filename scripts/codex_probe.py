@@ -132,6 +132,22 @@ class Server:
                     raise RuntimeError("Codex turn did not complete")
                 return
 
+    def turn_params(self, params, *, timeout=150):
+        """Start a turn with already-constructed app-server parameters."""
+        thread_id = params.get("threadId")
+        if not thread_id:
+            raise ValueError("turn params require threadId")
+        self.rpc("turn/start", params)
+        deadline = time.monotonic() + timeout
+        while True:
+            msg = self.receive(deadline)
+            if msg.get("method") == "turn/completed":
+                payload = msg.get("params", {})
+                if payload.get("threadId") == thread_id:
+                    if payload.get("turn", {}).get("status") != "completed":
+                        raise RuntimeError("Codex turn did not complete")
+                    return payload
+
 
 def hooks(server):
     data = server.rpc("hooks/list", {"cwds": [str(server.cwd)]})["data"][0]

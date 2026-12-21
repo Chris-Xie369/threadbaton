@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = (
+    "LICENSE",
     "skills/threadbaton/SKILL.md",
     "skills/threadbaton/agents/openai.yaml",
     "templates/HANDOFF.template.md",

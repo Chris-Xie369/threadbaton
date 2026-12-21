@@ -14,6 +14,7 @@ class TrialTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             dest = Path(tmp).resolve() / "copy"
             install(dest)
+            self.assertEqual((dest / "LICENSE").read_bytes(), (ROOT / "LICENSE").read_bytes())
             import re
 
             for link in re.findall(r"\]\(([^)]+)\)", (dest / "README.md").read_text()):

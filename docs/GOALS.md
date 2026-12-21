@@ -11,15 +11,16 @@
 | 用户可理解 | Skill、README、模式说明和进度表使用同一套边界描述 | 已完成 | `skills/threadbaton/SKILL.md`、`README.md` |
 | 公开桌面桥接评估 | 核对 `codex queue`、app-server loaded/queue 接口、Remote Control 最低版本、pairing 和现有 Desktop 附着能力 | 进行中，版本与 pairing 已验证，附着未通过 | `docs/evidence/codex-desktop-public-bridge.json`、`docs/evidence/codex-remote-control-probe.json` |
 | 已知线程辅助投递 | 用户明确给出线程 UUID 后可安全排队一条消息，默认不恢复、不取得写入权 | 已完成 | `scripts/codex_desktop_queue.py`、`threadbaton/codex_desktop.py` |
-| Desktop 新会话接棒 | 新建 Desktop 会话、传递上下文、只读核对后授予写入权，失败回退手动 | 已完成隔离验收 | `threadbaton/desktop_handoff.py`、`docs/evidence/codex-desktop-session-handoff.json` |
-| Desktop 自动接棒入口 | 通过 `$threadbaton 自动接棒` 触发同一项目新会话和安全门控 | 已接入 Skill 入口 | `skills/threadbaton/SKILL.md`、`threadbaton/desktop_handoff.py` |
-| Desktop 宿主强制停写 | 通过 `handoff_thread` 中断正在运行的 Desktop turn，并在隔离 worktree 中恢复验收 | 已真实验证 | `docs/evidence/codex-desktop-host-interrupt.json` |
+| Desktop 原生新会话接棒 | 当前 Codex 写交接后调用原生新会话，新会话在同一项目先完成首轮只读核对 | 真实接手消息接棒已通过 | `threadbaton/desktop_handoff.py`、`skills/threadbaton/SKILL.md`、`docs/evidence/codex-desktop-native-message-revalidation.json` |
+| Desktop 三种接手模式 | 手动等待授权、辅助请求确认、自动核对通过后直接执行 | 真实项目 3/3 通过 | [实测范围](evidence/desktop-modes.md) |
+| Desktop 自动接棒入口 | 通过 `$threadbaton 自动接棒` 让当前 Codex 写交接并调用原生新会话 | 已接入 Skill 入口和内部接手消息生成器 | `skills/threadbaton/SKILL.md`、`threadbaton/desktop_handoff.py`、`tests/test_desktop_handoff.py` |
+| Desktop 宿主强制停写 | 通过外部接口控制旧 Desktop 私有线程 | 已移出 Desktop 主流程，保留历史诊断证据，不再继续研究 | `docs/evidence/codex-desktop-native-turn-interrupt.json`、`docs/evidence/codex-desktop-host-tool-channel.json` |
 | 质量门槛 | 全量测试通过，证据脱敏，Git 工作区清洁 | 已完成 | `tests/`、Git 状态 |
 
 ## 明确边界
 
-桌面端 MVP 使用显式配置的 app-server-backed adapter。它不会读取或控制现有 Codex Desktop 的私有会话状态，也不会把桌面端自动转移到 CLI。没有桥接配置、Codex app-server 不可用或真实请求失败时，自动模式回退手动。
+桌面端 MVP 优先调用 Codex 原生的新会话能力，不把 app-server 或 bridge 暴露给用户配置。当前 Codex 传递原会话的模型、思考强度、持续模式、目标模式和任务上下文。新会话是无历史独立线程，并先核对项目身份和会话设置。手动模式等待授权，辅助模式请求确认，自动模式核对通过后直接继续。宿主能力不足或真实请求失败时，自动模式回退手动。当前证据证明隔离 app-server 适配器，不证明能附着已经运行的私有 Desktop 会话。
 
 ## 完成定义
 
-当质量门槛完成后，本阶段可以标记为 MVP 试用完成。后续工作属于独立阶段，重点是等待或验证公开的 Codex Desktop 宿主桥接，以及在用户明确启用后评估真实业务项目写入入口。当前已发现的 queue 接口仍保持实验状态，不能单独作为自动接棒授权。
+本阶段协作式接棒 MVP 试用已完成。后续工作属于独立阶段，重点是等待或验证公开的 Codex Desktop 宿主桥接，以及在用户明确启用后评估真实业务项目写入入口。当前已发现的 queue 接口仍保持实验状态，不能单独作为自动接棒授权。

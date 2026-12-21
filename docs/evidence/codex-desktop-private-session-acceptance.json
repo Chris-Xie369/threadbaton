@@ -1,0 +1,62 @@
+{
+  "platform": "codex-desktop-private-session",
+  "codex_version": "codex-cli 0.177.4",
+  "host": "local",
+  "project_id": "redacted-id-01",
+  "project_root": "<threadbaton-project>",
+  "discovery": {
+    "passed": true,
+    "thread_id": "redacted-id-10",
+    "cwd_matches_project": true,
+    "project_id_returned": true,
+    "model": "gpt-6.3-astra",
+    "reasoning_effort": "persistent"
+  },
+  "running_turn_probe": {
+    "passed": true,
+    "command": "sleep 60",
+    "tool_status_observed": "inProgress",
+    "no_file_write_requested": true
+  },
+  "manual_stop_control": {
+    "passed": true,
+    "method": "send_message_to_thread",
+    "result": "STOP_PROBE_MANUAL_STOP",
+    "files_changed": false
+  },
+  "native_handoff_control": {
+    "attach_attempted": true,
+    "hard_stop_attempted": true,
+    "passed": false,
+    "error": "Thread has pending composer state. Send or remove it before handing the thread off.",
+    "writer_ownership_transfer": false,
+    "fallback_mode": "manual"
+  },
+  "cleanup": {
+    "probe_thread_archived": true,
+    "user_project_touched": false,
+    "background_probe_left_running": false
+  },
+  "matched": false,
+  "conclusion": "Opening the private thread resolves the queuedMessages/pending-composer race and enables a real host interruption receipt. The host handoff still migrates to a new worktree, so the original project binding gate fails and automatic writer ownership remains disabled.",
+  "composer_resolution": {
+    "upstream_failure_class": "queuedMessages undefined while thread is not opened in Desktop",
+    "resolution": "navigate_to_codex_page then retry handoff_thread",
+    "opened_thread_id": "redacted-id-11",
+    "retry_after_open_passed": true,
+    "retry_operation_id": "exec-redacted-id-12"
+  },
+  "host_interrupt_retry": {
+    "source_thread_id": "redacted-id-13",
+    "opened_before_handoff": true,
+    "running_turn_observed": true,
+    "handoff_operation_id": "exec-redacted-id-14",
+    "passed": true,
+    "destination_thread_id": "redacted-id-04",
+    "source_turn_status": "interrupted",
+    "follow_up_result": "HOST_INTERRUPTED_OPENED_PROBE",
+    "destination_cwd": "<codex-worktree>/ab9e/threadbaton",
+    "project_binding_gate": "failed_destination_cwd_is_not_original_project",
+    "writer_ownership_transfer": false
+  }
+}

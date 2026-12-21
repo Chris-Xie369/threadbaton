@@ -10,15 +10,16 @@ description: 为跨会话的长编程任务保存检查点、整理交接记录�
 ## 桌面端口令
 
 - `$threadbaton 自检` 只回复“ThreadBaton 已加载”、当前项目名、当前 Agent、界面和有效模式。不扫描项目，不写文件，不调用外部服务。若项目根目录有 `.threadbaton.json`，按其中的 `agent`、`surface` 和 `mode` 回复。自动模式没有对应平台能力时，明确说明已降为手动模式。
-- 用户不需要打开或手动编辑 `.threadbaton.json`。收到模式设置请求时，优先在项目根目录调用 `python3 -B scripts/threadbaton_mode.py set --root . --mode <manual|assisted|automatic>`，按用户指定补充 `--agent <codex|claude-code>`、`--surface <desktop|cli>` 和 `--desktop-bridge <none|app-server>`。执行后同时报告 `configured_mode` 和 `effective_mode`。
+- 用户不需要打开或手动编辑 `.threadbaton.json`。收到模式设置请求时，优先在项目根目录调用 `python3 -B scripts/threadbaton_mode.py set --root . --mode <manual|assisted|automatic>`，按用户指定补充 `--agent <codex|claude-code>` 和 `--surface <desktop|cli>`。旧版 `--desktop-bridge` 仅作兼容参数，不作为用户必填配置。执行后同时报告 `configured_mode` 和 `effective_mode`。
 - 用户可以直接说 `$threadbaton 设置模式 automatic`、`$threadbaton 设置模式 assisted` 或 `$threadbaton 设置模式 manual`。这类指令由 Skill 转换成上面的命令，不要求用户记住或编辑 JSON 文件。
-- 用户可以说 `$threadbaton 自动接棒`。在 Codex Desktop 上，这表示调用宿主的会话创建接口，在当前项目创建独立新会话，并按“上下文传递 → 只读核对 → 写入授权”的顺序执行。只有三步都成功才报告自动接棒成功。
-- Codex Desktop 自动交接按固定顺序执行：先用宿主中断接口强制停止旧会话，再创建独立新会话、传递脱敏交接上下文、要求新会话只读核对、核对通过后才授予写入权。旧会话停写未确认、创建失败、上下文回执缺失、只读核对失败或写入授权失败，都必须回退为手动模式，不能继续下一步。
+- 用户可以说 `$threadbaton 自动接棒`。在 Codex Desktop 上，这表示让当前 Codex 调用原生的新会话能力，在当前项目创建独立新会话，并传递原会话的模型、思考强度、持续模式、目标模式和任务上下文，再按“上下文传递 → 只读核对 → 写入授权”的顺序执行。目标必须是没有原聊天历史、直接绑定当前项目的全新会话。项目 ID、绝对工作区路径和 Git 根目录必须逐项核对一致。落在其他项目、项目外目录、临时输出目录或未绑定项目时，立即失败并回退手动。分岔、fork、复制历史或恢复原线程都不算成功。只有三步都成功才报告自动接棒成功。
+- Codex Desktop 自动交接采用协作式原生流程。ThreadBaton 先整理交接内容、会话设置和交接模式，当前 Codex 写完交接后自行使用 Desktop 原生的新建会话能力，在同一项目创建全新独立会话，并把只面向新会话的内部接手消息传给它。不要 fork、复制聊天历史或恢复旧线程。新会话首轮只读核对项目 ID、绝对工作区路径、Git 根目录、交接内容和会话设置，不创建下一层会话，不把交接内容当成授权。手动模式首轮后等待明确授权，辅助模式首轮后请求确认，自动模式核对通过后直接继续执行。核对失败时停下并报告原因。ThreadBaton 不强制停止旧会话，不调用 Desktop 私有 interrupt，不管理内部 pipe，也不把 `handoff_thread` 的 worktree 迁移当成主流程。新会话创建失败、项目身份不一致、设置无法确认或交接内容缺失时，保留交接记录并回退手动。直接 Local 项目线程和外部 app-server 只作为独立验证或辅助路径，不能替代 Codex 当前会话对原生新会话能力的调用。
 - `$threadbaton 查看模式` 或“查看当前交接配置”时，调用 `python3 -B scripts/threadbaton_mode.py status --root .`。报告当前 Agent、界面、配置模式、有效模式、自动能力检查和实际状态库策略；状态库不存在时说明使用默认策略。
 - 用户要求查看或修改压缩策略时，使用标准 CLI 参数，不让用户编辑文件。查看用 `python3 -B -m threadbaton policy --db <状态库>`，修改用 `python3 -B -m threadbaton policy set --db <状态库> --limit <正整数> --threshold <0到100的百分比>`。不传的参数保持原值。报告 `compaction_round_limit` 和 `context_window_threshold_percent`。
 - 用户也可以说 `$threadbaton 设置策略 --压缩轮次 3 --上下文阈值 80`。Skill 应将其转换成 `policy set --limit 3 --threshold 80`，执行后回读实际值。
 - 模式设置和策略设置都必须把能力检查结果告诉用户。若用户要求 `automatic` 但宿主不支持，保留配置意图，明确报告实际已降为 `manual` 及原因，不把配置值当成已成功接棒。
 - 用户需要核对 Codex MVP 入口时，可在项目根目录运行 `python3 -B scripts/codex_mvp.py status --root .`。桌面端可运行 `python3 -B scripts/codex_desktop_mvp.py status --root .`。这些命令只读配置和版本，不启动用户项目会话。
+- 需要验收 Codex Desktop 原生新会话能力时，使用 `python3 -B scripts/codex_desktop_mvp.py automatic --root .`。该入口只在临时 `CODEX_HOME` 和临时项目中创建全新 `thread/start` 目标，验证空历史、非 fork、设置继承、只读拒写和核对后的写入，然后清理临时目录。它不附着当前私有 Desktop 会话，也不把隔离证据套用到真实项目。
 - 用户已经明确提供 Codex 线程 UUID 时，可以使用 `python3 -B scripts/codex_desktop_queue.py --thread <UUID> --message "..."` 做一次辅助投递。默认不恢复线程，不取得写入权，也不把队列成功当成桌面附着成功。
 - `$threadbaton 准备交接` 只整理交接，不再推进开发。默认在回复中给出一个可直接复制到同项目新聊天的完整区块，首行写 `$threadbaton 只读接手`，随后注明项目名、三个编号和核对要求，并附下述六项脱敏事实。结尾要求等待用户确认。用户没有指定存储位置时无需创建文件。能确定任务和版本时沿用原编号，首次可分配简短任务名、交接 01、指令版本 1。不能把自行分配的编号说成用户确认的版本。
 - `$threadbaton 只读接手` 使用用户粘贴的区块或指定记录，若缺少材料先索取，不猜测旧聊天内容。核对后停下，指出用户需要确认的在途工作。只在用户另发明确授权后执行下一步。
@@ -57,4 +58,4 @@ description: 为跨会话的长编程任务保存检查点、整理交接记录�
 
 ## Agent 和界面边界
 
-交接必须保持 `.threadbaton.json` 指定的 Agent 和界面。当前自动 MVP 支持 Codex CLI → Codex CLI，以及显式 `desktop_bridge: "app-server"` 的 Codex 桌面端 app-server-backed adapter。桌面端不会自动转到终端，也不会把 Codex 会话自动转给其他 Agent。没有桥接能力时必须回退手动或辅助模式。
+交接必须保持 `.threadbaton.json` 指定的 Agent 和界面。当前自动 MVP 支持 Codex CLI → Codex CLI。Codex Desktop 自动入口优先调用宿主原生新会话能力，内部适配器不要求用户配置。桌面端不会自动转到终端，也不会把 Codex 会话自动转给其他 Agent。没有桥接能力时必须回退手动或辅助模式。

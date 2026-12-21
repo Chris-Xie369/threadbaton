@@ -1,0 +1,51 @@
+{
+  "platform": "codex-desktop-direct-local-project-thread",
+  "host": "local",
+  "project_id": "redacted-id-01",
+  "project_root": "/Users/example/Workspace/Project/threadbaton",
+  "creation": {
+    "method": "codex_app.create_thread",
+    "target_type": "project",
+    "environment": "local",
+    "thread_id": "redacted-id-02",
+    "project_id_returned": true,
+    "cwd": "/Users/example/Workspace/Project/threadbaton",
+    "cwd_matches_project": true,
+    "git_root": "/Users/example/Workspace/Project/threadbaton",
+    "git_root_matches_project": true,
+    "worktree_created": false
+  },
+  "direct_message": {
+    "method": "codex_app.send_message_to_thread",
+    "readonly_ack": "DIRECT_LOCAL_READONLY_ACK",
+    "passed": true,
+    "message_was_sent_to_created_thread": true
+  },
+  "old_session_stop": {
+    "source_thread_id": "redacted-id-03",
+    "running_turn_observed": true,
+    "host_forced_stop": false,
+    "cooperative_stop": true,
+    "result": "DIRECT_SOURCE_COOPERATIVE_STOP",
+    "automatic_gate_while_running": "blocked_old_session_stop_unconfirmed"
+  },
+  "write_lease": {
+    "issued_after_readonly_review": true,
+    "issued_after_source_cooperative_stop": true,
+    "probe_path": "work/threadbaton-direct-local-probe.txt",
+    "write_result": "DIRECT_LOCAL_WRITE_PROBE",
+    "readback_passed": true,
+    "temporary_file_removed": true,
+    "git_worktree_clean_after_cleanup": true,
+    "writer_ownership": true
+  },
+  "failure_recovery": {
+    "host_forced_stop_unavailable": true,
+    "handoff_worktree_migration_not_used": true,
+    "writer_grant_before_old_stop": false,
+    "fallback_mode": "manual",
+    "project_touched_after_cleanup": false
+  },
+  "matched": false,
+  "conclusion": "Native local project thread creation and direct message delivery preserve the original project and can pass readonly and write-lease checks after the old session is stopped. The direct path has no host-level stop operation, so an active old session blocks automatic handoff and forces manual fallback."
+}

@@ -1,0 +1,30 @@
+{
+  "platform": "codex-desktop-handoff-semantics",
+  "source": "https://learn.chatgpt.com/docs/environments/git-worktrees",
+  "observed": {
+    "source_thread_project_id": "redacted-id-01",
+    "source_thread_cwd": "/Users/example/Workspace/Project/threadbaton",
+    "handoff_operation_succeeded": true,
+    "destination_thread_id": "redacted-id-04",
+    "destination_cwd": "<codex-worktree>/ab9e/threadbaton",
+    "destination_project_id": "redacted-id-01",
+    "project_id_preserved": true,
+    "absolute_project_root_preserved": false,
+    "git_root_preserved": false
+  },
+  "semantics": {
+    "handoff_is_chat_migration": true,
+    "handoff_is_private_session_attach": false,
+    "managed_worktree_created": true,
+    "original_checkout_writer_lease": false
+  },
+  "acceptance": {
+    "host_interrupt_receipt": "HOST_INTERRUPTED_OPENED_PROBE",
+    "hard_stop_passed": true,
+    "project_binding_gate_passed": false,
+    "writer_ownership_granted": false,
+    "automatic_handoff": "blocked",
+    "fallback_mode": "manual"
+  },
+  "conclusion": "Codex Desktop handoff preserves the project identity but migrates the chat to a managed Git worktree. It therefore cannot serve as ThreadBaton private-session attachment while the absolute project root and Git root are hard requirements."
+}

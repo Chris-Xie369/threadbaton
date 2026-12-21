@@ -1,0 +1,47 @@
+{
+  "platform": "codex-desktop-native-message-revalidation",
+  "host": "local",
+  "creation": {
+    "method": "codex_app.create_thread",
+    "target_type": "project",
+    "environment": "local",
+    "project_id": "redacted-id-01",
+    "project_path": "/Users/example/Workspace/Project/threadbaton",
+    "worktree_created": false,
+    "fresh_thread_requested": true
+  },
+  "readonly_review": {
+    "project_id": "redacted-id-01",
+    "cwd": "/Users/example/Workspace/Project/threadbaton",
+    "git_root": "/Users/example/Workspace/Project/threadbaton",
+    "branch": "main",
+    "commit": "19dad3c0392b",
+    "version": "0.3.0-preview.9",
+    "model": "gpt-6.3-astra",
+    "reasoning_effort": "medium",
+    "workspace_clean": true,
+    "files_changed": false,
+    "readonly_turn_completed": true
+  },
+  "authorized_follow_up": {
+    "project_identity_rechecked": true,
+    "temporary_path": "work/threadbaton-native-prompt-revalidation.txt",
+    "write_content": "NATIVE_HANDOFF_REVALIDATION_PROBE",
+    "write_succeeded": true,
+    "readback_succeeded": true,
+    "temporary_file_removed": true,
+    "workspace_clean_after_cleanup": true,
+    "project_code_modified": false,
+    "commit_created": false,
+    "additional_session_created": false
+  },
+  "acceptance": {
+    "message_recipient_is_fresh_session": true,
+    "same_project": true,
+    "project_identity_verified": true,
+    "readonly_first": true,
+    "authorized_minimal_write": true,
+    "end_to_end_revalidation": true,
+    "conclusion": "The internal handoff message was delivered to a new local project session. The target completed read-only project checks, then after explicit authorization completed a write/readback/cleanup probe and left the project clean."
+  }
+}

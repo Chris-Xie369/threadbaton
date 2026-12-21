@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from zipfile import ZipFile
-from scripts.build_skill import NAME, build
+from scripts.build_skill import NAME, ROOT, build
 
 
 class PackageTests(unittest.TestCase):
@@ -16,7 +16,8 @@ class PackageTests(unittest.TestCase):
         self.pkg = base / NAME
         build(base / "trial.zip")
         with ZipFile(base / "trial.zip") as z:
-            self.assertEqual(len(z.namelist()), 5)
+            self.assertEqual(len(z.namelist()), 6)
+            self.assertEqual(z.read(NAME + "/LICENSE"), (ROOT / "LICENSE").read_bytes())
             for item in z.infolist():
                 self.assertTrue(item.filename.startswith(NAME + "/"))
                 if item.filename.endswith(".command"):

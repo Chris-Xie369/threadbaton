@@ -25,6 +25,6 @@ python3 -B scripts/desktop_status.py
 
 ## 直接安装
 
-日常用户用[项目级 Skill 安装包](../dist/ThreadBaton-0.3.0-preview.7-macOS.zip)和[安装与使用说明](../packaging/macos/先读我.txt)。无需运行上面的诊断脚本。项目位置及自动发现机制见 [Codex 官方 Skill 文档](https://developers.openai.com/codex/skills/)。本地 0.3.0-preview.7 尚未签名、公证或上架。
+日常用户用[项目级 Skill 安装包](../dist/ThreadBaton-0.3.1-preview.1-macOS.zip)和[安装与使用说明](../packaging/macos/先读我.txt)。无需运行上面的诊断脚本。项目位置及自动发现机制见 [Codex 官方 Skill 文档](https://developers.openai.com/codex/skills/)。本地 0.3.1-preview.1 尚未签名、公证或上架。
 
 安装包在 macOS 通过 ditto 解压，在带空格和中文的临时目录安装。Codex CLI 0.177.4 的 App Server 报告 repo 级 threadbaton 已启用，加载错误为 0。另一个临时测试项目的真实只读会话用自检口令正确返回加载标记、项目名和手动模式。测试通过参数传入目录，未操作 Finder 对话框，用户实际桌面项目的识别与跨聊天体验待验。

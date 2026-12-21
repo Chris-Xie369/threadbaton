@@ -1,0 +1,37 @@
+{
+  "platform": "codex-desktop-native-turn-interrupt",
+  "codex_version": "codex-cli 0.177.4",
+  "host": "local",
+  "project_id": "redacted-id-01",
+  "project_root": "/Users/example/Workspace/Project/threadbaton",
+  "desktop_thread": {
+    "thread_id": "redacted-id-05",
+    "turn_id": "redacted-id-06",
+    "cwd": "/Users/example/Workspace/Project/threadbaton",
+    "project_id_returned": true,
+    "running_turn_observed": true
+  },
+  "protocol": {
+    "method": "turn/interrupt",
+    "params_shape_verified": true,
+    "independent_app_server_started": true,
+    "same_codex_home": true,
+    "result": "thread not found: redacted-id-05",
+    "private_desktop_thread_visible_to_independent_server": false,
+    "host_forced_stop": false
+  },
+  "cleanup": {
+    "cooperative_stop": true,
+    "cooperative_result": "NATIVE_INTERRUPT_PROBE_COOPERATIVE_STOP",
+    "thread_archived": true,
+    "user_project_touched": false
+  },
+  "acceptance": {
+    "project_binding": true,
+    "native_turn_interrupt": false,
+    "automatic_handoff": "blocked",
+    "fallback_mode": "manual",
+    "writer_ownership": false
+  },
+  "conclusion": "Codex app-server exposes turn/interrupt, but an independently started server cannot see or interrupt a private Desktop thread. The Desktop-owned stdio app-server is not exposed through the current codex_app tool surface, so direct Local creation plus direct messaging still lacks a host-level stop operation."
+}

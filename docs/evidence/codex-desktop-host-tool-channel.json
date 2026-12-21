@@ -1,0 +1,39 @@
+{
+  "platform": "codex-desktop-host-tool-channel",
+  "host": "local",
+  "project_id": "redacted-id-01",
+  "channel": {
+    "provider": "codex-app-tools",
+    "transport": "host-bound local framed pipe",
+    "request_methods": ["tools/list", "tools/call"],
+    "host_owns_thread_runtime": true,
+    "external_app_server_can_access_private_desktop_thread": false
+  },
+  "exposed_thread_tools": {
+    "create_thread": true,
+    "send_message_to_thread": true,
+    "handoff_thread": true,
+    "read_thread": true,
+    "wait_threads": true,
+    "turn_interrupt": false,
+    "cancel_turn": false,
+    "stop_thread": false
+  },
+  "real_thread_probe": {
+    "thread_id": "redacted-id-05",
+    "turn_id": "redacted-id-06",
+    "project_cwd": "/Users/example/Workspace/Project/threadbaton",
+    "running_turn_observed": true,
+    "desktop_host_tool_interrupt_attempted": false,
+    "independent_turn_interrupt_result": "thread not found",
+    "cleanup_result": "NATIVE_INTERRUPT_PROBE_COOPERATIVE_STOP"
+  },
+  "acceptance": {
+    "project_binding": true,
+    "host_forced_stop": false,
+    "writer_ownership": false,
+    "automatic_handoff": "blocked",
+    "fallback_mode": "manual"
+  },
+  "conclusion": "The Desktop host-bound tool channel does not publish a direct turn interrupt operation. The available handoff operation changes the checkout, while independent app-server turn/interrupt cannot see Desktop-owned private threads. ThreadBaton must keep automatic writer transfer disabled."
+}

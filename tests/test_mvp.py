@@ -53,6 +53,9 @@ class MvpTests(unittest.TestCase):
             self.assertEqual(state["availability"], "app_server_isolated_rehearsal")
             self.assertTrue(state["desktop_capabilities"]["public_queue_available"])
             self.assertFalse(state["desktop_capabilities"]["public_queue_is_desktop_attach"])
+            self.assertFalse(state["desktop_capabilities"]["private_desktop_attach"])
+            self.assertFalse(state["desktop_capabilities"]["native_turn_interrupt_private_session"])
+            self.assertFalse(state["desktop_capabilities"]["handoff_preserves_project_cwd"])
 
     def test_explicit_queue_is_assisted_and_does_not_claim_attachment(self):
         with patch("threadbaton.codex_desktop.subprocess.run") as run:
