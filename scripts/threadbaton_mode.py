@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT))
 
 from threadbaton.mvp import status
 from threadbaton.profile import Profile, load, save
-from threadbaton.store import DEFAULT_DB, DEFAULT_LIMIT, DEFAULT_THRESHOLD, read_policy
+from threadbaton.store import project_policy, read_policy
 
 
 MESSAGES = {
@@ -45,7 +45,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="选择 ThreadBaton 交接模式")
     parser.add_argument("command", choices=("status", "set"))
     parser.add_argument("--root", type=Path, default=Path.cwd())
-    parser.add_argument("--db", type=Path, default=DEFAULT_DB)
+    parser.add_argument("--db", type=Path)
     parser.add_argument("--mode", choices=("manual", "assisted", "automatic"))
     parser.add_argument("--agent", choices=("codex", "claude-code"))
     parser.add_argument("--surface", choices=("desktop", "cli"))
@@ -55,13 +55,11 @@ def main(argv=None):
     if args.command == "status":
         state = status(args.root)
         try:
-            policy = {"source": "state_store", **read_policy(args.db)}
+            policy = ({"source": "state_store", **read_policy(args.db)}
+                      if args.db is not None else project_policy(args.root))
         except (OSError, sqlite3.Error, ValueError):
-            policy = {
-                "source": "default",
-                "compaction_round_limit": DEFAULT_LIMIT,
-                "context_window_threshold_percent": DEFAULT_THRESHOLD,
-            }
+            print(json.dumps({**state, "handoff_policy": None, "error": "policy_unavailable"}))
+            return 2
         output = {
             **state,
             "handoff_policy": policy,

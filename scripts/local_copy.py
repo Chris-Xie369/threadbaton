@@ -18,6 +18,7 @@ FILES = (
     "threadbaton/__main__.py",
     "threadbaton/monitor.py",
     "threadbaton/store.py",
+    "threadbaton/next_session.py",
     "threadbaton/relay.py",
     "scripts/drill.py",
     "scripts/exercise.py",

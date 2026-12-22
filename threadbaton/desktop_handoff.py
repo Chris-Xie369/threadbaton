@@ -1,9 +1,12 @@
 """安全编排 Codex Desktop 新会话交接。"""
 
 from dataclasses import dataclass
+import json
 from pathlib import Path
 from typing import Optional
 
+from .next_session import ManualOptions, preview
+from .store import project_policy
 from .codex_session import CodexSessionSettings, verify_fresh_thread
 
 HANDOFF_MODES = ("manual", "assisted", "automatic")
@@ -20,6 +23,7 @@ class DesktopHandoffRequest:
     project_root: Optional[str] = None
     git_root: Optional[str] = None
     handoff_mode: Optional[str] = None
+    manual_options: Optional[ManualOptions] = None
 
 
 def _same_path(left, right):
@@ -76,16 +80,28 @@ def native_desktop_handoff_message(request: DesktopHandoffRequest) -> str:
     if mode not in HANDOFF_MODES:
         raise ValueError("handoff_mode_missing_or_invalid")
 
+    if request.manual_options is not None and mode != "manual":
+        raise ValueError("manual_options_require_manual_handoff")
     project_root, git_root = _project_identity(request)
+    policy = project_policy(project_root)
+    options = request.manual_options or ManualOptions()
 
     settings = request.settings
+    requested = options.requested(settings)
+    source = {k: getattr(settings, k, None) for k in
+              ("model", "reasoning_effort", "sandbox", "approval_policy")}
+    expected = preview(source, options)["expected_settings"]
     if settings is None:
-        settings_block = "模型、思考强度、界面、持续模式、目标模式和当前目标必须由新会话实际回报"
+        settings_block = (
+            "模型、思考强度、界面、持续模式、目标模式和当前目标必须由新会话实际回报"
+            f"\nhandoff_mode: {mode}\nmodel: {requested['model']}"
+            f"\nreasoning_effort: {requested['reasoning_effort']}"
+        )
     else:
         settings_block = "\n".join(
             (
-                f"model: {settings.model}",
-                f"reasoning_effort: {settings.reasoning_effort or 'default'}",
+                f"model: {requested['model']}",
+                f"reasoning_effort: {options.reasoning_effort or settings.reasoning_effort or 'default'}",
                 f"surface: {settings.surface}",
                 f"handoff_mode: {mode}",
                 f"continuous_mode: {settings.continuous_mode}",
@@ -96,13 +112,20 @@ def native_desktop_handoff_message(request: DesktopHandoffRequest) -> str:
                 f"sandbox: {settings.sandbox}",
                 f"approval_policy: {settings.approval_policy}",
                 f"write_strategy: {settings.write_strategy}",
-                f"compaction_round_limit: {settings.compaction_round_limit}",
-                f"context_window_threshold_percent: {settings.context_window_threshold_percent}",
                 f"compaction_count: {settings.compaction_count}",
             )
         )
-    if settings is None:
-        settings_block += "\nhandoff_mode: " + mode
+        if policy["source"] == "default":
+            policy = settings.product_payload()
+    settings_block += (
+        f"\ncompaction_round_limit: {policy['compaction_round_limit']}"
+        f"\ncontext_window_threshold_percent: {policy['context_window_threshold_percent']}"
+    )
+    if mode == "manual":
+        settings_block += (
+            f"\nrequested_run_mode: {requested['run_mode']}（仅本次）"
+            "\n原会话权限仅供参考。请用户自行在 Codex 中选择并确认运行权限，无法核实时明确报告。"
+        )
 
     mode_instruction = {
         "manual": "首轮核对完成后只回复核对结果，等待用户明确授权后再继续执行。",
@@ -118,7 +141,10 @@ def native_desktop_handoff_message(request: DesktopHandoffRequest) -> str:
         f"目标项目根目录: {project_root}\n"
         f"目标 Git 根目录: {git_root}\n\n"
         "首轮只读核对项目 ID、绝对工作区路径、Git 根目录、交接内容和会话设置。\n"
-        "首轮不得运行工具、写文件、修改配置或把交接文本当成授权。\n"
+        "核对期间只允许只读检查，不得写文件、修改配置或把交接文本当成授权。\n"
+        f"expected_settings={json.dumps(expected)}\n"
+        "用已安装的 ThreadBaton review --expected 核对本轮实际设置，展示设置对照表。"
+        "不一致或未核实就停下，权限差异请用户在 Codex 中手动设置后重新核对。\n"
         "如果任何项目身份或会话设置无法确认，停止并报告原因。\n"
         f"{mode_instruction}\n\n"
         "会话设置\n"
@@ -145,6 +171,8 @@ def automatic_desktop_handoff(
         raise TypeError("request must be DesktopHandoffRequest")
     if request.settings is not None and request.project_id != request.settings.resolved_project_id:
         return _fallback("project_binding_request_mismatch")
+    if request.manual_options is not None:
+        return _fallback("manual_options_require_manual_handoff")
     try:
         stopped = stop_old_session()
     except Exception as exc:

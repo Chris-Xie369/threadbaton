@@ -1,6 +1,6 @@
 # ThreadBaton · 接棒
 
-**中文** · [English](README.en.md) · [下载 macOS 预览包](dist/ThreadBaton-0.3.1-preview.2-macOS.zip) · [反馈与建议](https://github.com/Chris-Xie369/threadbaton/issues) · [MIT](LICENSE)
+**中文** · [English](README.en.md) · [下载 macOS 预览包](dist/ThreadBaton-0.4.0-preview.2-macOS.zip) · [反馈与建议](https://github.com/Chris-Xie369/threadbaton/issues) · [MIT](LICENSE)
 
 ThreadBaton 帮你把没做完的编程任务交给一个全新的 Codex 会话。新会话先检查自己打开的项目，再根据你选择的模式决定何时动手。
 
@@ -8,9 +8,9 @@ ThreadBaton 帮你把没做完的编程任务交给一个全新的 Codex 会话�
 
 ## 第一次使用
 
-当前源码预览版为 **0.3.1-preview.2**。推荐先在 macOS 的 Codex Desktop 中做一次手动交接。
+当前源码预览版为 **0.4.0-preview.2**。推荐先在 macOS 的 Codex Desktop 中做一次手动交接。
 
-1. 下载并解压[项目级 Skill](dist/ThreadBaton-0.3.1-preview.2-macOS.zip)，双击「安装.command」，选择目标项目根目录。安装器只在该项目的 `.agents/skills/threadbaton/` 下放置三个文件。无需 Python 或管理员权限。
+1. 下载并解压[项目级 Skill](dist/ThreadBaton-0.4.0-preview.2-macOS.zip)，双击「安装.command」，选择目标项目根目录。安装器只在该项目的 `.agents/skills/threadbaton/` 下放置五个文件。无需 Python 或管理员权限。
 2. 在 Codex 打开同一项目，发送 `$threadbaton 自检`。检查回复中的项目名、界面和实际模式。首次加载失败时，在该项目新开聊天再试。
 3. 在原会话发送 `$threadbaton 准备交接`。检查生成的记录，移除凭据和无关信息。
 4. 在同一项目的相同工作目录新开空白聊天，粘贴完整区块，包括第一行 `$threadbaton 只读接手`。
@@ -30,14 +30,31 @@ ThreadBaton 帮你把没做完的编程任务交给一个全新的 Codex 会话�
 
 | 口令 | 用途 |
 | --- | --- |
-| `$threadbaton help` | 查看帮助 |
+| `$threadbaton help` | 查看帮助与示例 |
+| `$threadbaton check` | 自检 |
+| `$threadbaton prepare` | 准备手动交接 |
+| `$threadbaton review` | 只读接手，核对后等授权 |
+| `$threadbaton policy` | 查看策略 |
+| `$threadbaton policy set --limit 3` | 仅修改压缩轮次 |
+| `$threadbaton policy set --threshold 80` | 仅修改预警百分比 |
+| `$threadbaton policy reset` | 重置为 2 次和 75%，保留历史 |
 | `$threadbaton status` | 查看配置模式、实际模式和降级原因 |
 | `$threadbaton mode manual` | 切换手动 |
 | `$threadbaton mode assisted` | 切换辅助 |
 | `$threadbaton mode automatic` | 切换自动 |
 | `$threadbaton handoff` | 按实际模式发起一次交接 |
 
-安装包自带配置工具，查看和保存模式需要 Python 3.9 或更高版本，无需下载源码。仍可使用中文「查看模式」「设置模式 assisted」「交接」。设置模式不会立即交接。宿主能力未确认时，自动偏好保留，实际按手动处理。中文「自动接棒」仍用于发起一次原生自动交接。 [详细说明](docs/MODES.md)
+安装包自带配置工具，查看和保存模式或策略需要 Python 3.9 或更高版本，无需下载源码。仍可使用中文「查看模式」「设置模式 assisted」「交接」。设置模式不会立即交接。宿主能力未确认时，自动偏好保留，实际按手动处理。中文「自动接棒」仍用于发起一次原生自动交接。 [详细说明](docs/MODES.md)
+
+**什么时候提醒**　默认在同一主会话确认完成两次压缩后备稿，丢弃旧读数。新窗口用量达到 75% 或预计下一步会达到时提醒。Skill 不常驻，缺少可靠读数就显示未知。
+
+两项可单改或合写，例如 `$threadbaton 设置策略 --压缩轮次 3 --上下文阈值 80`。轮次是正整数，百分比大于 0 且不超过 100，可带小数。策略按本机用户和项目实际路径保存。移动项目后需重新设置，卸载保留原路径的策略。
+
+**只改下一次手动交接**　发送 `$threadbaton handoff manual --effort high --run-mode read-only`。换模型可加 `--model MODEL`，将 MODEL 换成可用的模型 ID。也可以说 `$threadbaton 准备交接 --思考强度 high`。未指定项沿用原值，项目默认模式不变。运行模式可选 default、read-only、workspace-write、full-access、auto-approve。
+
+交接前会展示当前设置和本次预期。接手时自动从本机当前 Desktop 会话记录核对模型、思考强度、工作区权限和审批策略。出现差异或无法核实时先停下。权限需在 Codex 中手动设置，调整后重新核对。
+
+自己开聊天时在 Codex 选择这些设置。明确要求 Desktop 代开时可传递模型和思考强度。完全访问、自动批准等权限仍由你在 Codex 中设置和确认。手动交接始终等你明确授权。
 
 ## 会传递什么
 

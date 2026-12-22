@@ -8,6 +8,11 @@ from scripts.desktop_status import inspect, status
 
 class DesktopTests(unittest.TestCase):
     def setUp(self):
+        # Never let a developer's current project preferences affect these fixtures.
+        defaults = patch("scripts.desktop_status.project_policy", return_value={
+            "compaction_round_limit": 2, "context_window_threshold_percent": 75})
+        defaults.start()
+        self.addCleanup(defaults.stop)
         self.meta = dict(
             id="private",
             originator="Codex Desktop",
@@ -72,3 +77,11 @@ class DesktopTests(unittest.TestCase):
                 self.assertEqual(self.sample(self.one)["reason"], "wrong_scope")
         with patch.dict("os.environ", {"CODEX_THREAD_ID": "*"}):
             self.assertEqual(status()["reason"], "missing_thread")
+
+    def test_custom_draft_limit_without_fabricating_percent(self):
+        policy = {"compaction_round_limit": 1, "context_window_threshold_percent": 65}
+        with patch("scripts.desktop_status.project_policy", return_value=policy):
+            report = self.sample(self.one)
+        self.assertTrue(report["prepare_draft"])
+        self.assertIsNone(report["percent"])
+        self.assertEqual(report["created"], 0)

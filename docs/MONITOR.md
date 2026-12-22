@@ -4,6 +4,17 @@
 
 这一版接受整理好的本地事件。它不会监听聊天、读取客户端历史、发起网络请求、创建会话或转移写入权。使用 Python 3.9 及以上的标准库，在项目根目录运行。
 
+## 与安装包共用策略
+
+指定 `--project` 时，源码和安装包都按项目根目录的实际路径定位 `~/.local/state/threadbaton/projects/` 下的独立 SQLite 库。查询不建库，首次 set 或 reset 会建库，之后修改只更新策略行。使用同一个本机账户。项目改名或移动后路径会改变。
+
+```sh
+python3 -B -m threadbaton policy --project .
+python3 -B -m threadbaton replay --project . examples/ch02.jsonl
+```
+
+回放读取策略后在临时库运行，保留原项目事件。持久记录可用 `record --project .` 和 `status --project .`。尚未建库时先执行 `init --project .`。修改只影响后续事件，不会重新发送已发过的提醒。下文的 `--db` 指向独立库，不能和 `--project` 同用。
+
 ## 看一次完整回放
 
 ```sh
@@ -43,7 +54,7 @@ sed -n '6,15p' examples/ch02.jsonl | python3 -B -m threadbaton record --db "$DB"
 python3 -B -m threadbaton status --db "$DB" demo export A
 ```
 
-省略 `--db` 时，持久模式使用 `~/.local/state/threadbaton/monitor.sqlite3`。仅 `init` 创建数据库，默认权限为 0600，已有文件拒绝覆盖。阈值在初始化时设定，按库保存。切换策略可在另一库回放完整历史，避免给既有会话清零。不要把真实数据放进仓库。
+同时省略 `--db` 和 `--project` 时，持久模式使用 `~/.local/state/threadbaton/monitor.sqlite3`。仅 `init` 创建数据库，默认权限为 0600，已有文件拒绝覆盖。阈值在初始化时设定，按库保存。切换策略可在另一库回放完整历史，避免给既有会话清零。不要把真实数据放进仓库。
 
 ## 输入约定
 

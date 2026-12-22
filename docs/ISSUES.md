@@ -4,6 +4,11 @@
 
 | 编号 | 优先级 | 状态 | 问题 | 影响 | 处理和证据 |
 | --- | --- | --- | --- | --- | --- |
+| TB-30 | P2 | 已验证 | 口令和报错缺示例 | 不易纠错 | [中英文安装测试](evidence/project-policy.md) |
+| TB-31 | P1 | 已验证 | 安装包缺项目策略 | 配置与提醒可能不一致 | [共用策略库及事件回放](evidence/project-policy.md) |
+| TB-34 | P1 | 已验证 | 交接缺前后对照 | 可能把期望当成实际权限 | [四项对照与真实差异提示](evidence/settings-review.md) |
+| TB-33 | P1 | 已降级 | Desktop 代开不能指定系统权限 | 请求只读后仍可能具备工作区写入权限 | [实测 B](evidence/project-policy.md)，请用户在 Codex 自行设置并核实 |
+| TB-32 | P1 | 已验证 | 手动交接不能临时调整设置 | 可能误改长期偏好或权限 | [单次请求与等待授权测试](evidence/project-policy.md) |
 | TB-29 | P1 | 已验证 | 安装包缺少模式脚本 | 普通项目无法保存模式 | 随包提供独立命令工具，见 `tests/test_package.py` |
 | TB-05 | P1 | 已降级 | Codex 真实窗口公式只校准到 CLI 0.177.4 | 其他版本不能启用百分比自动触发 | `docs/evidence/CH-04.md`，未知时手动 |
 | TB-06 | P1 | 处理中 | Claude Hook 本身没有 occurrence ID，已由控制器持久化生成稳定本地 ID | 自动接棒仍需真实宿主五项能力证明 | `threadbaton/claude.py`、`threadbaton/claude_relay.py`、`docs/evidence/CH-06.md` |

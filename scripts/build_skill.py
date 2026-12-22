@@ -17,10 +17,14 @@ def build(dest):
             "先读我.txt",
             "threadbaton/SKILL.md",
             "threadbaton/scripts/commands.py",
+            "threadbaton/scripts/store.py",
+            "threadbaton/scripts/next_session.py",
             "threadbaton/agents/openai.yaml",
         ):
             folder = "skills" if name.startswith("threadbaton/") else "packaging/macos"
             src = ROOT / name if name == "LICENSE" else ROOT / folder / name
+            if name in ("threadbaton/scripts/store.py", "threadbaton/scripts/next_session.py"):
+                src = ROOT / "threadbaton" / Path(name).name
             if src.resolve() != src:
                 raise ValueError("unexpected link")
             info = ZipInfo(NAME + "/" + name)

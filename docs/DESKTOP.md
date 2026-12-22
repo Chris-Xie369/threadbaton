@@ -2,16 +2,16 @@
 
 [模式说明](MODES.md) · [安装与使用](LOCAL.md)
 
-**当前仅支持只读检查和手动交接。** 在桌面会话中让助手从该项目工作目录运行下列命令。用其他项目时保留其工作目录，改用脚本的绝对路径。普通终端缺少当前会话标识时会返回 missing_thread。
+**本页的诊断脚本只做只读检查。** 原生交接见[模式说明](MODES.md)。 在桌面会话中让助手从该项目工作目录运行下列命令。用其他项目时保留其工作目录，改用脚本的绝对路径。普通终端缺少当前会话标识时会返回 missing_thread。
 
 ```sh
 python3 -B scripts/desktop_status.py
 ```
 
-命令按当前会话环境变量匹配本地文件，要求来源为 Codex Desktop 的用户主会话，且工作目录一致。校验压缩窗口编号、前后关联和重复事件。只输出计数、文件时效和降级原因。没有后台进程或写入操作。它依赖本地记录格式，客户端改变格式时可能不可用。
+命令按当前会话环境变量匹配本地文件，要求来源为 Codex Desktop 的用户主会话，且工作目录一致。校验压缩窗口编号、前后关联和重复事件。只输出项目策略、计数、文件时效和降级原因。没有后台进程或写入操作。它依赖本地记录格式，客户端改变格式时可能不可用。
 
 - recorded_compactions 是日志中可核对的记录数。空值表示证据不足。
-- prepare_draft 为 true 时可先整理交接材料，不能据此授权换会话。
+- prepare_draft 按项目策略的轮次上限判断，为 true 时可先整理交接材料，不能据此授权换会话。
 - stale_log 表示最后一条记录超过两分钟。这是诊断提示，空闲也会出现。即使刚更新也不代表完整。
 - percent 始终为空。桌面客户端未校准，不能套用独立 CLI 的计算口径。
 
@@ -25,6 +25,8 @@ python3 -B scripts/desktop_status.py
 
 ## 直接安装
 
-日常用户用[项目级 Skill 安装包](../dist/ThreadBaton-0.3.1-preview.2-macOS.zip)和[安装与使用说明](../packaging/macos/先读我.txt)。无需运行上面的诊断脚本。项目位置及自动发现机制见 [Codex 官方 Skill 文档](https://developers.openai.com/codex/skills/)。本地 0.3.1-preview.2 尚未签名、公证或上架。
+日常用户用[项目级 Skill 安装包](../dist/ThreadBaton-0.4.0-preview.2-macOS.zip)和[安装与使用说明](../packaging/macos/先读我.txt)。无需运行上面的诊断脚本。项目位置及自动发现机制见 [Codex 官方 Skill 文档](https://developers.openai.com/codex/skills/)。本地 0.4.0-preview.2 尚未签名、公证或上架。
 
-安装包在 macOS 通过 ditto 解压，在带空格和中文的临时目录安装。Codex CLI 0.177.4 的 App Server 报告 repo 级 threadbaton 已启用，加载错误为 0。另一个临时测试项目的真实只读会话用自检口令正确返回加载标记、项目名和手动模式。测试通过参数传入目录，未操作 Finder 对话框，用户实际桌面项目的识别与跨聊天体验待验。
+本版的[无源码安装验收](evidence/project-policy.md)覆盖独立项目安装、口令脚本和卸载。
+
+早期安装包在 macOS 通过 ditto 解压，在带空格和中文的临时目录安装。Codex CLI 0.177.4 的 App Server 报告 repo 级 threadbaton 已启用，加载错误为 0。另一个临时测试项目的真实只读会话用自检口令正确返回加载标记、项目名和手动模式。测试通过参数传入目录，未操作 Finder 对话框，用户实际桌面项目的识别与跨聊天体验待验。

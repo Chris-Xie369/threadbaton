@@ -3,8 +3,13 @@
 import json
 import os
 import re
+import sqlite3
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from threadbaton.store import project_policy
 
 
 def manual(reason):
@@ -84,9 +89,14 @@ def inspect(lines, thread, cwd, now):
         if age < 0
         else "unverified_desktop_usage"
     )
+    try:
+        policy = project_policy(cwd)
+    except (ValueError, OSError, sqlite3.Error):
+        return manual("policy_unavailable")
     report.update(
+        handoff_policy=policy,
         recorded_compactions=len(windows),
-        prepare_draft=len(windows) >= 2,
+        prepare_draft=len(windows) >= policy["compaction_round_limit"],
         last_record_age_seconds=int(age),
     )
     return report

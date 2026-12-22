@@ -39,3 +39,17 @@ class PolicyCliTests(unittest.TestCase):
                 "context_window_threshold_percent": 80,
             })
             self.assertEqual(read_policy(db)["compaction_round_limit"], 3)
+
+    def test_reset_explicit_db_and_reject_ignored_options(self):
+        with tempfile.TemporaryDirectory() as folder:
+            db = Path(folder) / "state.db"
+            initialize(db, 3, 80)
+            cmd = [sys.executable, "-B", "-m", "threadbaton", "policy"]
+            bad = subprocess.run(cmd + ["reset", "--db", str(db), "--limit", "1"],
+                                 capture_output=True, text=True)
+            self.assertEqual(bad.returncode, 2)
+            self.assertIn("policy set", bad.stderr)
+            self.assertEqual(read_policy(db)["compaction_round_limit"], 3)
+            subprocess.run(cmd + ["reset", "--db", str(db)], capture_output=True, check=True)
+            self.assertEqual(read_policy(db), {"compaction_round_limit": 2,
+                                               "context_window_threshold_percent": 75})
