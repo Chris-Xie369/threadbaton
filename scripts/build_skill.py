@@ -1,4 +1,4 @@
-"""Build a reproducible local macOS preview from explicitly named resources."""
+"""Build a reproducible macOS Skill package from explicitly named resources."""
 
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED

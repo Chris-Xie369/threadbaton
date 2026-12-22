@@ -1,6 +1,6 @@
 # ThreadBaton
 
-[中文](README.md) · **English** · [Download for macOS](dist/ThreadBaton-0.4.0-preview.2-macOS.zip) · [Issues](https://github.com/Chris-Xie369/threadbaton/issues) · [MIT](LICENSE)
+[中文](README.md) · **English** · [Download for macOS](dist/ThreadBaton-0.4.0-macOS.zip) · [Issues](https://github.com/Chris-Xie369/threadbaton/issues) · [MIT](LICENSE)
 
 ThreadBaton helps you move an unfinished coding task to a fresh Codex session. The new session checks the project first. You choose whether it waits, asks for confirmation, or continues immediately.
 
@@ -8,9 +8,9 @@ Suppose you fixed an export bug. Unit tests passed and integration tests are sti
 
 ## Your first handoff
 
-The current source preview is **0.4.0-preview.2**. Start with a manual handoff in Codex Desktop on macOS. The installer uses Chinese labels. Chat commands support English and Chinese.
+The current release is **0.4.0**. Start with a manual handoff in Codex Desktop on macOS. The installer uses Chinese labels. Chat commands support English and Chinese.
 
-1. Extract the [project Skill](dist/ThreadBaton-0.4.0-preview.2-macOS.zip), open **安装.command** (Install), and select the project root. It places five files under `.agents/skills/threadbaton/` in that project. Installation requires neither Python nor administrator privileges.
+1. Extract the [project Skill](dist/ThreadBaton-0.4.0-macOS.zip), open **安装.command** (Install), and select the project root. It places five files under `.agents/skills/threadbaton/` in that project. Installation requires neither Python nor administrator privileges.
 2. Open the same project in Codex and send `$threadbaton check`. Verify the project, interface, and effective mode. If Codex cannot find the Skill, try a new chat in that project.
 3. Send `$threadbaton prepare` in the original chat. Review the record and remove credentials and unrelated details.
 4. Open a blank chat in the same project and working directory. Paste the entire block, including the read-only review command on the first line (`$threadbaton review` or `$threadbaton 只读接手`).

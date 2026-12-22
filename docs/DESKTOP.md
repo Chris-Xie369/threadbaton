@@ -25,7 +25,7 @@ python3 -B scripts/desktop_status.py
 
 ## 直接安装
 
-日常用户用[项目级 Skill 安装包](../dist/ThreadBaton-0.4.0-preview.2-macOS.zip)和[安装与使用说明](../packaging/macos/先读我.txt)。无需运行上面的诊断脚本。项目位置及自动发现机制见 [Codex 官方 Skill 文档](https://developers.openai.com/codex/skills/)。本地 0.4.0-preview.2 尚未签名、公证或上架。
+日常用户用[项目级 Skill 安装包](../dist/ThreadBaton-0.4.0-macOS.zip)和[安装与使用说明](../packaging/macos/先读我.txt)。无需运行上面的诊断脚本。项目位置及自动发现机制见 [Codex 官方 Skill 文档](https://developers.openai.com/codex/skills/)。macOS 安装包 0.4.0 尚未签名、公证或上架。
 
 本版的[无源码安装验收](evidence/project-policy.md)覆盖独立项目安装、口令脚本和卸载。
 

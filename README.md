@@ -1,6 +1,6 @@
 # ThreadBaton · 接棒
 
-**中文** · [English](README.en.md) · [下载 macOS 预览包](dist/ThreadBaton-0.4.0-preview.2-macOS.zip) · [反馈与建议](https://github.com/Chris-Xie369/threadbaton/issues) · [MIT](LICENSE)
+**中文** · [English](README.en.md) · [下载 macOS 安装包](dist/ThreadBaton-0.4.0-macOS.zip) · [反馈与建议](https://github.com/Chris-Xie369/threadbaton/issues) · [MIT](LICENSE)
 
 ThreadBaton 帮你把没做完的编程任务交给一个全新的 Codex 会话。新会话先检查自己打开的项目，再根据你选择的模式决定何时动手。
 
@@ -8,9 +8,9 @@ ThreadBaton 帮你把没做完的编程任务交给一个全新的 Codex 会话�
 
 ## 第一次使用
 
-当前源码预览版为 **0.4.0-preview.2**。推荐先在 macOS 的 Codex Desktop 中做一次手动交接。
+当前正式版为 **0.4.0**。推荐先在 macOS 的 Codex Desktop 中做一次手动交接。
 
-1. 下载并解压[项目级 Skill](dist/ThreadBaton-0.4.0-preview.2-macOS.zip)，双击「安装.command」，选择目标项目根目录。安装器只在该项目的 `.agents/skills/threadbaton/` 下放置五个文件。无需 Python 或管理员权限。
+1. 下载并解压[项目级 Skill](dist/ThreadBaton-0.4.0-macOS.zip)，双击「安装.command」，选择目标项目根目录。安装器只在该项目的 `.agents/skills/threadbaton/` 下放置五个文件。无需 Python 或管理员权限。
 2. 在 Codex 打开同一项目，发送 `$threadbaton 自检`。检查回复中的项目名、界面和实际模式。首次加载失败时，在该项目新开聊天再试。
 3. 在原会话发送 `$threadbaton 准备交接`。检查生成的记录，移除凭据和无关信息。
 4. 在同一项目的相同工作目录新开空白聊天，粘贴完整区块，包括第一行 `$threadbaton 只读接手`。

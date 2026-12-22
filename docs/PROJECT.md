@@ -2,8 +2,8 @@
 
 ## 当前基线
 
-- 产品版本为 `0.4.0-preview.2`。
-- 当前发布形态为 Codex 项目级 Skill 预览包。
+- 产品版本为 `0.4.0`。
+- 当前发布形态为 Codex 项目级 Skill 安装包。
 - 当前默认模式为手动交接。
 - 当前 MVP 只承诺 Codex Agent 的两个同界面目标。Codex CLI → Codex CLI 和 Codex 桌面端 → Codex 桌面端 分别验收。
 - Codex CLI 隔离自动接棒已经验证，Codex 桌面端原生 fresh-session 和设置继承已完成优先隔离验收。现有私有 Desktop 会话附着仍未证明。

@@ -4,7 +4,11 @@
 
 ## 当前结果
 
-`0.4.0-preview.2` 已完成交接前对照和接手自动核对。153 项回归通过。[真实 Desktop 两组验收](evidence/settings-review.md)均按预期报告结果并等待授权。系统权限仍由用户设置。未发布。
+正式版 0.4.0 已通过[发布验收](evidence/release-0.4.0.md)。153 项回归通过，含 13 项安装包测试。Desktop 默认手动，系统权限仍须自行确认。
+
+## 0.4.0-preview.2 回顾
+
+`0.4.0-preview.2` 已完成交接前对照和接手自动核对。153 项回归通过。[真实 Desktop 两组验收](evidence/settings-review.md)均按预期报告结果并等待授权。系统权限仍由用户设置。
 
 ## 0.4.0-preview.1 回顾
 
