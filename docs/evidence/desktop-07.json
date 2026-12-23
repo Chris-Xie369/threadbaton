@@ -1,0 +1,152 @@
+{
+  "date": "2026-12-22",
+  "test": "CH-07 Desktop feasibility only",
+  "desktop": "26.1215.61830 (46709)",
+  "embedded_codex": "0.179.0",
+  "scope": "isolated local Git project",
+  "compaction_fixture": {
+    "limit": 10000,
+    "scope": "body_after_prefix",
+    "method": "bounded synthetic tool output, real automatic compaction"
+  },
+  "threads": {
+    "A": {
+      "origin": "agent_created_thread",
+      "sandbox": "workspace-write",
+      "approval": "on-request",
+      "project_and_cwd_and_git_root_match": true,
+      "two_history_reads": {
+        "source": "A",
+        "items": 2,
+        "unique": 2,
+        "present": true,
+        "stable": true
+      },
+      "turns": [
+        {
+          "turn": 1,
+          "status": "completed",
+          "offset_s": 0,
+          "end_s": 10,
+          "events": ["shell", "shell"]
+        },
+        {
+          "turn": 2,
+          "status": "completed",
+          "offset_s": 81,
+          "end_s": 104,
+          "events": ["shell", "shell", "shell", "shell", "contextCompaction", "shell"]
+        },
+        {
+          "turn": 3,
+          "status": "completed",
+          "offset_s": 112,
+          "end_s": 121,
+          "events": ["shell", "shell"]
+        },
+        {
+          "turn": 4,
+          "status": "completed",
+          "offset_s": 160,
+          "end_s": 178,
+          "events": ["shell", "read_thread", "list_threads"]
+        },
+        {
+          "turn": 5,
+          "status": "completed",
+          "offset_s": 233,
+          "end_s": 243,
+          "events": ["shell", "shell"]
+        },
+        {
+          "turn": 6,
+          "status": "completed",
+          "offset_s": 263,
+          "end_s": 296,
+          "events": ["shell", "read_thread", "shell", "contextCompaction", "shell", "shell", "read_thread"]
+        }
+      ]
+    },
+    "B": {
+      "origin": "agent_created_thread",
+      "sandbox": "workspace-write",
+      "approval": "on-request",
+      "project_and_cwd_and_git_root_match": true,
+      "two_history_reads": {
+        "source": "B",
+        "items": 1,
+        "unique": 1,
+        "present": true,
+        "stable": true
+      },
+      "turns": [
+        {
+          "turn": 1,
+          "status": "completed",
+          "offset_s": 187,
+          "end_s": 196,
+          "events": ["shell", "shell"]
+        },
+        {
+          "turn": 2,
+          "status": "completed",
+          "offset_s": 210,
+          "end_s": 227,
+          "events": ["shell", "read_thread", "read_thread", "shell"]
+        },
+        {
+          "turn": 3,
+          "status": "completed",
+          "offset_s": 368,
+          "end_s": 380,
+          "events": ["shell", "shell", "shell", "shell"]
+        },
+        {
+          "turn": 4,
+          "status": "completed",
+          "offset_s": 394,
+          "end_s": 416,
+          "events": ["shell", "shell", "contextCompaction", "shell", "shell", "shell"]
+        },
+        {
+          "turn": 5,
+          "status": "completed",
+          "offset_s": 440,
+          "end_s": 450,
+          "events": ["shell", "shell", "shell", "shell"]
+        },
+        {
+          "turn": 6,
+          "status": "completed",
+          "offset_s": 462,
+          "end_s": 474,
+          "events": ["shell", "shell", "shell", "shell"]
+        }
+      ]
+    }
+  },
+  "observations": {
+    "hooks_list_source": "bundled binary, separate stdio app-server, same user config, test project only",
+    "hooks_list": {
+      "postCompact": "untrusted",
+      "postToolUse": "untrusted"
+    },
+    "hook_receipts": 0,
+    "source_self_read_during_turn_6": {
+      "before": 1,
+      "after": 2,
+      "new_in_current_turn": 1,
+      "turn_status": "inProgress"
+    },
+    "source_creation_attempt": "declined_before_call_AUTH_UNAVAILABLE",
+    "created_by_original_authorized_thread": 2,
+    "peer_observed_source_in_B_turn_2": [
+      "idle",
+      "completed"
+    ],
+    "target_turn_2_probe_verified": true,
+    "source_new_turn_5_after_target_probe_verified": true,
+    "overlapping_writes_tested": false,
+    "automatic_handoff_enabled": false
+  }
+}

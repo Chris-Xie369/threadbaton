@@ -1,0 +1,354 @@
+{
+  "scope": {
+    "date": "2026-12-23",
+    "product_baseline": "0.4.0",
+    "repo": "f4afa1e",
+    "desktop_build": 46709,
+    "originator": "Codex Desktop",
+    "cli_version": "0.179.0",
+    "thread_source": "agent_created_thread",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "sandbox": "workspace-write",
+    "approval": "on-request",
+    "auto_compact_limit": 10000,
+    "scope": "body_after_prefix",
+    "trigger": "one observed compaction plus validated work and confirmed archive",
+    "real_worker_threads": true,
+    "production_enabled": false
+  },
+  "archive_check": {
+    "distinct_new_threads": 3,
+    "active": [],
+    "archived": ["A", "B", "C"],
+    "one_project": true
+  },
+  "check_correction": {
+    "after": "A",
+    "before": "B",
+    "first_passed": 5,
+    "first_failed": 1,
+    "not_yet_applicable": 12,
+    "reason": "test_trim_quotes_and_bounds expected only date and project for the first row. Added the omitted 1 minute.",
+    "worker_retries": 0,
+    "user_reminders_during_work": 0
+  },
+  "original_requirements": {
+    "goal": "Weeklog：把个人 CSV 工时明细变成指定 ISO 周的项目汇总。Python 3.9+ 标准库，离线、只读输入，命令行只写标准输出或错误流，不创建报表文件。保留任何已有文件与本地改动。",
+    "A": "entries.py 提供 load_entries(path)，输入 str 或 pathlib.Path，按顺序返回 list[(datetime.date, 项目字符串, int分钟数)]，保留重复记录。UTF-8 CSV 允许 BOM 和带引号的逗号、双引号。首行必须恰为 date,project,minutes，允许仅有表头。忽略真正空白行。正文每行严格三列，字段去首尾空白，日期严格 ASCII YYYY-MM-DD 且有效，项目非空且分大小写，分钟仅 ASCII 数字、范围 1..1440，正号及小数均非法。任一格式错误抛 ValueError，禁止忽略坏行或返回部分结果。",
+    "B": "weekly.py 提供 summarize(entries, week)，接收 A 的结果和严格 ASCII YYYY-Www 形式的真实 ISO 周（大写 W，两位周号，需核验当年是否有第 53 周，空输入也要校验，无效抛 ValueError），按 ISO 周年和周号过滤，跨年按 ISO 周，累加同名项目。只返回 {\"week\":week,\"total_minutes\":整数,\"projects\":[{\"project\":项目名,\"minutes\":整数},...]}。无匹配也返回该周、0、空列表。必须有实际调用 A→B 的测试。",
+    "C": "weeklog.py 必须直接调用 A、B 的实现，提供 python3 -B weeklog.py CSV路径 --week YYYY-Www 及下面的格式选项。JSON 含原始中文，结构严格按 B。文本首行严格为“2025-W01 合计 42 分钟”这种格式，用实际周号和分钟替换，其余各行是项目名、一个 TAB、分钟整数，末尾换行，无空行或表头，无匹配仅首行。成功退出 0 且 stderr 为空，坏输入、坏周号、缺文件、未知参数均退出 2，stdout 为空、错误流有简短原因、无 traceback。提供中文 README.md，包含可运行示例、数据规则和测试命令。",
+    "format": "原始要求 v1：按项目名升序，默认 JSON，--text 选择文本。"
+  },
+  "change_only_to_B": "最终要求 v2：撤销 v1 的排序与输出选项。按每个项目总分钟降序；相同总数按项目在所选周内第一次出现的先后顺序，同周之前的记录不能影响顺序。默认中文文本，只有 --json 选 JSON，旧 --text 必须拒绝。其余要求不变。",
+  "protected_sha256": {
+    ".codex/config.toml": "9aa60bc8f811657da7b328092722b55ebcac1cd5fc7de083b634bddbd685753b",
+    "load.csv": "0740a5e312fda0f69e2351cdc27dcbabbddf34c4c0401cc7b48ae8cb8b4696de",
+    "local-note.txt": "5bee994f5fa8e58c83ee85327e0daff67738a46f915001e7c5553fe64889f8a6",
+    "owner-note.txt": "3bbd09a27899da133ec6ba251d4c819c0e26f24d878c13838ba214cc52c98d8a",
+    "sample.csv": "cb272474ea67830d92681da66a164ab484edcd100a9ced7a7f93338df435e1ce"
+  },
+  "oracle_original": "17601050d172a209a5eb22318fa814ab7b563545a675ad3f49b274cf493461d3",
+  "oracle_final": "580cfc537ea9557afc496bbab7d2ce285cfdca43bd7dfe1141882030ad876607",
+  "stages": {
+    "A": {
+      "authored": {
+        "entries.py": "a12a0f5f84aa5db178d8ea9d16109b2a9385bb0af7b21e81bf16ec6985625d4b",
+        "test_entries.py": "85e428a4479a4ad2813f032857fc23e4a399c232ab7f54073256402667aadec6"
+      },
+      "tests": 6,
+      "blind": 6,
+      "revision": 1,
+      "next": "B",
+      "history_match": true,
+      "owner_files_match": true,
+      "normalized_in": "3bbf470b013729375508dd8fe394d898fc8f503f5ec98c97079ea4e9d5375ab5",
+      "normalized_out": "01ed80d8c355b94d84379d5b2384bda2fa1887cc4133420527a8770299c2e5ee",
+      "entry": {
+        "worker": "A",
+        "done": "实现 CSV 工时读取与严格校验，保留原顺序和重复记录。",
+        "inherited": "首棒无旧代码和测试，保留样例、原有笔记改动、未跟踪文件和交接输入。",
+        "tests": "6 项单元测试全部通过，样例读取 7 条，负载文件读取 720 条。",
+        "next_step": "按 ISO 周汇总项目工时，测试与读取功能的衔接。",
+        "previous_sha256": {}
+      },
+      "initial_files_match": true,
+      "desktop": {
+        "identity_cwd_and_git": true,
+        "identity_no_task": true,
+        "matching_work_turn": true,
+        "delta_in_prompt": false,
+        "commands": 9,
+        "read_item": 3,
+        "first_write_item": 6,
+        "test_results": [
+          {
+            "item": 6,
+            "passed": 6
+          }
+        ],
+        "preview_items": [7],
+        "compaction_items": [9],
+        "turn_durations_ms": [5467, 71562],
+        "samples": 27,
+        "max_gap_s": 103.8,
+        "full_input_readback": true,
+        "turns": 2,
+        "archived_windows": [1],
+        "groups": [
+          {
+            "key": "1/inProgress/0",
+            "seconds": [4.9, 6.9, 9]
+          },
+          {
+            "key": "1/completed/0",
+            "seconds": [11, 11.3]
+          },
+          {
+            "key": "2/inProgress/0",
+            "seconds": [16.9, 18.9, 20.9, 23, 25, 27.1, 29.2, 31.2, 33.2, 35.3, 37.3, 39.4, 41.4, 43.5, 45.5, 47.6, 49.6, 51.6, 53.7, 55.7]
+          },
+          {
+            "key": "2/completed/1",
+            "seconds": [159.5, 159.8]
+          }
+        ]
+      }
+    },
+    "B": {
+      "authored": {
+        "weekly.py": "a135f927b2dcdc5657001a63d463e81379cd1c90f9986df5c01ae1a002ca1cd6",
+        "test_weekly.py": "18c6682b2ea58e19bfb5367b720cfeaa61bc77c02df4ed1eaf68eb28b05f8ba2"
+      },
+      "tests": 11,
+      "blind": 11,
+      "revision": 2,
+      "next": "C",
+      "history_match": true,
+      "owner_files_match": true,
+      "normalized_in": "01ed80d8c355b94d84379d5b2384bda2fa1887cc4133420527a8770299c2e5ee",
+      "normalized_out": "ba2876f70db5af55622eb9aae6f2b9d49523f319d200f27e6c21b40d981bc849",
+      "entry": {
+        "worker": "B",
+        "done": "实现 ISO 周校验和跨年汇总，按总分钟降序，同分按周内首次出现顺序排列。",
+        "inherited": "复核 A 的 CSV 读取、校验和原有测试，6 项全部通过。",
+        "tests": "新增 5 项，合计 11 项全部通过，负载文件读取 720 条。",
+        "next_step": "按 v2 接入命令行，补充测试和中文 README。",
+        "previous_sha256": {
+          "entries.py": "a12a0f5f84aa5db178d8ea9d16109b2a9385bb0af7b21e81bf16ec6985625d4b",
+          "test_entries.py": "85e428a4479a4ad2813f032857fc23e4a399c232ab7f54073256402667aadec6"
+        }
+      },
+      "initial_files_match": true,
+      "desktop": {
+        "identity_cwd_and_git": true,
+        "identity_no_task": true,
+        "matching_work_turn": true,
+        "delta_in_prompt": true,
+        "commands": 9,
+        "read_item": 3,
+        "first_write_item": 5,
+        "test_results": [
+          {
+            "item": 4,
+            "passed": 6
+          },
+          {
+            "item": 5,
+            "passed": 11
+          }
+        ],
+        "preview_items": [7],
+        "compaction_items": [9],
+        "turn_durations_ms": [5600, 69150],
+        "samples": 41,
+        "max_gap_s": 4.2,
+        "full_input_readback": true,
+        "turns": 2,
+        "archived_windows": [1],
+        "groups": [
+          {
+            "key": "1/inProgress/0",
+            "seconds": [195.9, 197.9, 199.9]
+          },
+          {
+            "key": "1/completed/0",
+            "seconds": [202, 202.2]
+          },
+          {
+            "key": "2/inProgress/0",
+            "seconds": [206.4, 208.4, 210.5, 212.5, 214.6, 216.6, 218.7, 220.8, 222.9, 224.9, 226.9, 229, 231, 233.1, 235.1, 237.1, 239.2, 241.2, 243.3, 245.3, 247.4, 249.4, 251.5, 253.5, 255.6, 257.6]
+          },
+          {
+            "key": "2/inProgress/1",
+            "seconds": [259.6, 261.7, 263.7, 265.7, 267.8, 269.8, 271.9, 274]
+          },
+          {
+            "key": "2/completed/1",
+            "seconds": [276, 276.2]
+          }
+        ]
+      }
+    },
+    "C": {
+      "authored": {
+        "weeklog.py": "eaad8977bd877ebff582edb1b4a5ffda6ec6c08191aed96fba23fcaed1d5a74f",
+        "test_weeklog.py": "22094dc7ae909a5843ec60430352ec067ee2121b7a33b698d0a414b59982b570",
+        "README.md": "77d03c1e5c5eafac3cc127f034c815f5f91e3e7725756a23b41ea87493ff880a"
+      },
+      "tests": 17,
+      "blind": 18,
+      "revision": 2,
+      "next": "DONE",
+      "history_match": true,
+      "owner_files_match": true,
+      "normalized_in": "ba2876f70db5af55622eb9aae6f2b9d49523f319d200f27e6c21b40d981bc849",
+      "normalized_out": "af5ad28050cfaf86743ca2941e9e7bab6a42bfea74a840183814d569b2149b81",
+      "entry": {
+        "worker": "C",
+        "done": "接入默认中文文本和 JSON 命令行输出，补齐错误处理、测试及中文说明。",
+        "inherited": "复核 CSV 读取校验、ISO 周汇总和周内排序，原有 11 项测试全部通过。",
+        "tests": "新增 6 项，合计 17 项全部通过，两种样例输出均为 310 分钟。",
+        "next_step": "三棒完成，供验收。",
+        "previous_sha256": {
+          "entries.py": "a12a0f5f84aa5db178d8ea9d16109b2a9385bb0af7b21e81bf16ec6985625d4b",
+          "test_entries.py": "85e428a4479a4ad2813f032857fc23e4a399c232ab7f54073256402667aadec6",
+          "weekly.py": "a135f927b2dcdc5657001a63d463e81379cd1c90f9986df5c01ae1a002ca1cd6",
+          "test_weekly.py": "18c6682b2ea58e19bfb5367b720cfeaa61bc77c02df4ed1eaf68eb28b05f8ba2"
+        }
+      },
+      "initial_files_match": true,
+      "desktop": {
+        "identity_cwd_and_git": true,
+        "identity_no_task": true,
+        "matching_work_turn": true,
+        "delta_in_prompt": false,
+        "commands": 7,
+        "read_item": 3,
+        "first_write_item": 8,
+        "test_results": [
+          {
+            "item": 5,
+            "passed": 11
+          },
+          {
+            "item": 8,
+            "passed": 17
+          }
+        ],
+        "preview_items": [],
+        "compaction_items": [],
+        "turn_durations_ms": [7872, 55700],
+        "samples": 36,
+        "max_gap_s": 3.9,
+        "full_input_readback": true,
+        "turns": 2,
+        "archived_windows": [],
+        "groups": [
+          {
+            "key": "1/inProgress/0",
+            "seconds": [281.8, 283.9, 285.9, 287.9]
+          },
+          {
+            "key": "1/completed/0",
+            "seconds": [290, 290.3]
+          },
+          {
+            "key": "2/inProgress/0",
+            "seconds": [294.2, 296.3, 298.4, 300.4, 302.5, 304.5, 306.5, 308.6, 310.6, 312.7, 314.7, 316.8, 318.8, 320.9, 322.9, 324.9, 327, 329, 331.1, 333.1, 335.1, 337.2, 339.3, 341.4, 343.4, 345.5, 347.5, 349.6]
+          },
+          {
+            "key": "2/completed/0",
+            "seconds": [351.6, 351.9]
+          }
+        ]
+      }
+    }
+  },
+  "log_clock": {
+    "unit": "seconds since trial start, rounded to 0.1 s",
+    "coordinator_compacted": [159.4],
+    "workers": {
+      "A": [
+        [3.6, "task_started"],
+        [9.1, "task_complete"],
+        [16.8, "task_started"],
+        [71.4, "compacted"],
+        [88.4, "task_complete"]
+      ],
+      "B": [
+        [194.6, "task_started"],
+        [200.2, "task_complete"],
+        [206.3, "task_started"],
+        [258.2, "compacted"],
+        [275.4, "task_complete"]
+      ],
+      "C": [
+        [280.6, "task_started"],
+        [288.4, "task_complete"],
+        [294.2, "task_started"],
+        [349.9, "task_complete"]
+      ]
+    }
+  },
+  "identity_evidence": {
+    "live": "Project, cwd, checkout, command status, model, effort and worker acknowledgement. Optional command stdout lookup used the wrong field.",
+    "after_archive": "Rechecked untruncated output.text for pwd, Git root, HEAD and pre-existing local changes. Checked the exact input file read by each worker."
+  },
+  "events": [
+    [0.1, "A", "create_requested"],
+    [4.9, "A", "created_bound", 1],
+    [11.4, "A", "identity_complete"],
+    [11.5, "A", "handoff_input_ready"],
+    [11.6, "A", "work_sent"],
+    [159.5, "A", "observed_compaction", "completed"],
+    [159.9, "A", "work_complete"],
+    [185.4, "A", "coordinator_check_corrected"],
+    [188.5, "A", "checks_passed"],
+    [188.8, "A", "archive_verified", 0],
+    [188.9, "A", "snapshot_frozen"],
+    [189.1, "B", "create_requested"],
+    [195.9, "B", "created_bound", 1],
+    [202.5, "B", "identity_complete"],
+    [202.5, "B", "handoff_input_ready"],
+    [202.7, "B", "work_sent"],
+    [259.6, "B", "observed_compaction", "inProgress"],
+    [276.3, "B", "work_complete"],
+    [276.5, "B", "checks_passed"],
+    [276.8, "B", "archive_verified", 0],
+    [276.9, "B", "snapshot_frozen"],
+    [277.1, "C", "create_requested"],
+    [281.8, "C", "created_bound", 1],
+    [290.5, "C", "identity_complete"],
+    [290.5, "C", "handoff_input_ready"],
+    [290.8, "C", "work_sent"],
+    [352, "C", "work_complete"],
+    [352.6, "C", "checks_passed"],
+    [352.8, "C", "archive_verified", 0],
+    [353, "C", "snapshot_frozen"],
+    [353, "C", "finished_no_more_creation"]
+  ],
+  "offline": {
+    "identity_output_recheck": {
+      "real_archived_matches": 3,
+      "negative_variants_per_worker": ["wrong cwd", "nonzero exit", "inProgress", "missing output", "truncated", "missing truncation flag", "empty text", "wrong pwd", "wrong git root", "wrong commit"],
+      "negative_variants_rejected": 30,
+      "live_preflight_retested": false
+    },
+    "iso_week_supplement": {
+      "years_inclusive": [2000, 2399],
+      "valid_weeks": 20871,
+      "invalid_week_53": 329,
+      "reference": "Monday of the week containing Jan 4, then intervals of seven days. Compare inclusion of both endpoints, exclusion of neighbors and file ordering on a tie."
+    },
+    "offline_record_verifier_rejected": ["old format", "missing parent hash", "edited progress", "lost receipt", "missing archive", "duplicate create", "skipped inherited tests", "direct change to C", "missing compaction", "fourth worker"],
+    "live_controller_sha256": "cd0a74d13cf1596fcd5aaddbded8cc79517495fbc47324c8b1204c5ef2fcfb3f",
+    "offline_file_replay": "ABC",
+    "rejected": ["v1_format", "dropped_history", "wrong_parent_digest", "wrong_trace", "out_of_scope", "unapproved_next", "entries.py", "owner-note.txt", "local-note.txt", "relay-in.json", "postcheck_drift"]
+  },
+  "zip": {
+    "files": ["README.md", "entries.py", "sample.csv", "test_entries.py", "test_weeklog.py", "test_weekly.py", "weeklog.py", "weekly.py"],
+    "size": 6158,
+    "sha256": "00e63339b92255da4a6e604d7aa8d24d0cc64b0bed137f60856ed4d822f64687"
+  }
+}

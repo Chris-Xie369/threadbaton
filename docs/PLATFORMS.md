@@ -15,6 +15,21 @@
 
 每项能力记录为「未测」「通过」「不支持」或「条件受限」，附复现步骤。某项关键条件不满足时，退回到实际能做到的一级。任何模式都需保留手动入口。
 
+## CH-07 接口核查
+
+2026-12-22 · [0.4.0 本地核查](evidence/auto-baseline-0.4.0.md)与公开接口对照。以下是候选方案的依据。客户端版本、是否启用、项目是否受信及实际事件覆盖需在目标机逐一确认。
+
+| 接口 | 可验证的用途 | 不能据此推断 |
+| --- | --- | --- |
+| [Codex Hooks](https://learn.chatgpt.com/docs/hooks) 的 PreCompact、PostCompact | 识别压缩前后及触发方式。PostToolUse 可给模型补充上下文 | turn_id 无法唯一标识同轮多次压缩。PostCompact 普通文本输出被忽略。不能假设助手已收到接棒请求 |
+| [工具 Hook 的覆盖范围](https://learn.chatgpt.com/docs/hooks#tool-coverage) | 观察支持的工具路径，试验阻止后续写操作 | 已运行命令的后续输入等路径可能不再经过 PreToolUse。不能用 Hook 单独保证旧端失去写入能力 |
+| [Codex App Server](https://learn.chatgpt.com/docs/app-server) | 在受控服务中关联 contextCompaction 的开始与完成、用量通知、thread/start 和 turn/completed。按版本核实历史分页，必要时查 thread/turns/list | 中断请求受理不能证明工具已退出。缺失历史字段不能按空历史处理。独立服务的能力不能套用到 Desktop 已有聊天 |
+| [Worktrees 与 Handoff](https://developers.openai.com/codex/app/worktrees/) | 在 Local 与 Worktree 之间迁移现有聊天及 Git 状态 | 无法满足原目录新建独立空会话这一要求 |
+
+工具声明中，create_thread 要求用户明确请求，send_message_to_thread 要求用户明确许可，另一会话的请求不能代替用户。create_thread 支持指定项目和 Local，未见直接设置沙箱、审批策略或原地强停指定 turn 的工具。wait_threads 也可因需要关注而返回。若宿主不支持任务级预授权，保留单次显式请求，不用 Hook 或排队消息代替用户。
+
+2026-12-23 [固定协调者](evidence/desktop-07-coordinator.md)与[三棒开发](evidence/desktop-07-abc/README.md)在隔离项目实测创建、投递、归档及历史查询。该版 Desktop 的命令输出在 `output.text`，还需检查 `output.truncated`、命令终态和实际值。三次创建回执返回后，列表均需再查询一次才确认归属。协调者也可能遇到压缩和长采样空档，不能据此承诺持续后台监测或强制停写。
+
 ## Codex · 首选验证平台
 
 | 要验证的事 | 官方资料及实现注意点 |
@@ -30,7 +45,7 @@
 
 - `thread/start` 可以明确返回 `readOnly` 或 `workspaceWrite` 沙箱。
 - 只读线程尝试写文件时文件没有产生，工作区写线程可以写入临时标记文件。
-- 活动 turn 可以用 `turn/interrupt` 中止。
+- 活动 turn 的 `turn/interrupt` 请求收到成功响应。旧探针未等待同一 turn 的中断终态，CH-07 需补验。
 - 进程重启后 `thread/resume` 可以找回线程和历史。当前实测恢复结果返回 `readOnly` 沙箱，因此不会通过恢复动作静默获得写权限。
 
 这证明的是 Codex app-server 这个受支持的生命周期主机。ThreadBaton 现在提供一个显式启用的 app-server-backed desktop MVP，它把桌面配置绑定到这个生命周期主机。它仍然没有附着、停止或取得现有 Codex 桌面应用私有状态的能力。没有显式桥接配置或 app-server 不可用时，桌面端自动模式回退手动。证据见[桌面端探针](evidence/codex-desktop-isolated.json)和[app-server 生命周期验收](evidence/codex-appserver-lifecycle.json)。
