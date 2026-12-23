@@ -37,7 +37,8 @@ function turn(row, prompt, first) {
     assert(prompt.includes("private goal"));
     const payload = JSON.parse(prompt.split("\n").at(-1));
     const i = rows.length;
-    if (i === 2) assert(prompt.includes("change two") && prompt.includes("first.py"));
+    if (i === 2) assert(prompt.includes("change two") && prompt.includes("first.py")
+                        && prompt.includes("value=1") && !prompt.includes("uncommitted"));
     for (const name of Object.keys(payload.files)) payload.files[name] = "value="+i+"\n";
     const e = uid();
     items.push({type:"contextCompaction",id:e});
@@ -58,7 +59,9 @@ const api = {
   mcp__codex_app__list_projects:()=>reply({projects:[
     {...base,projectKind:"local",isGitRepository:true,path:root}]}),
   mcp__codex_app__list_threads:({archived})=>reply({threads:rows.filter(r=>r.archived===archived)}),
-  mcp__codex_app__create_thread({prompt,target}) {
+  mcp__codex_app__create_thread({prompt,target,model,thinking}) {
+    assert.equal(model,settings.model);
+    assert.equal(thinking,settings.reasoning_effort);
     assert(rows.length < 2 && rows.every(r=>r.archived));
     assert.equal(target.projectId,projectId);
     assert.equal(target.environment.type,"local");
@@ -75,7 +78,9 @@ const api = {
     assert.equal(threadId,row.id);
     return reply({thread:row,turns:row.turns,page:{hasMore:false,order:"newest_first"}});
   },
-  mcp__codex_app__send_message_to_thread({threadId,prompt}) {
+  mcp__codex_app__send_message_to_thread({threadId,prompt,model,thinking}) {
+    assert.equal(model,settings.model);
+    assert.equal(thinking,settings.reasoning_effort);
     const row=rows.at(-1);
     assert(!row.archived && row.id===threadId && row.turns.length===1);
     return reply({threadId,turnId:turn(row,prompt,false)});

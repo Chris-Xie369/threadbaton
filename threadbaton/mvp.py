@@ -44,7 +44,7 @@ def status(root, executable="codex"):
         "supported_version": SUPPORTED,
         "availability": available,
         "unattended": False,
-        "coordination": public_status(Path(root).resolve()) if profile.surface == "desktop" else None,
+        "coordination": public_status(Path(root).resolve()),
         "desktop_bridge": profile.desktop_bridge,
         "desktop_capabilities": desktop_capabilities,
     }

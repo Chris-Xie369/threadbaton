@@ -106,7 +106,7 @@ def guard(state, run, seq, owner):
 def finish(state, phase, reason=None):
     """Drop the working brief and transient file proposals after settlement."""
     state.update(phase=phase, reason=reason, paused=False)
-    for key in ("plan", "changes", "proposal", "ticket", "receipt_seq"):
+    for key in ("plan", "changes", "proposal", "ticket", "receipt_seq", "dispatched"):
         state.pop(key, None)
     for record in state["records"]:
         record.pop("summary", None)

@@ -31,6 +31,7 @@ class MvpTests(unittest.TestCase):
                 allowed, reason = can_rehearse(folder)
             self.assertEqual(state["effective_mode"], "manual")
             self.assertFalse(state["unattended"])
+            self.assertEqual(state["coordination"]["phase"], "off")
             self.assertEqual(state["availability"], "isolated_rehearsal")
             self.assertTrue(allowed)
             self.assertIsNone(reason)

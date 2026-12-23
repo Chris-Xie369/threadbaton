@@ -1,5 +1,6 @@
 """Explicit, foreground CLI-to-CLI milestone relay. Never attaches to Desktop."""
 import argparse
+from contextlib import contextmanager, ExitStack, nullcontext
 import json
 import os
 from pathlib import Path
@@ -47,12 +48,7 @@ def schema(names):
 
 def prompt(s, root):
     task, history = coordinator.brief(s)
-    previous = {}
-    for record in s["records"]:
-        for name, digest in record["outputs"].items():
-            data = (root / name).read_bytes()
-            require(files.sha(data) == digest, "changed_inherited_output")
-            previous[name] = data.decode("utf-8")
+    previous = files.previous_files(root, s["records"])
     payload = dict(ticket=s["ticket"], brief=task, history=history, previous=previous)
     return (
         "ThreadBaton isolated proposal. Do not use tools, read the workspace, contact others, "
@@ -95,7 +91,7 @@ def check_exit(pid):
     raise Blocked("worker_still_running")
 
 
-def invoke(text, names, timeout=600):
+def invoke(text, names, timeout=600, *, admission=nullcontext):
     executable = shutil.which("codex")
     require(executable and Path(executable).is_absolute(), "codex_cli_unavailable")
     args = [executable, "exec", "--ephemeral", "--ignore-user-config", "--sandbox", "read-only",
@@ -112,11 +108,16 @@ def invoke(text, names, timeout=600):
         files.git(work, "-c", "init.templateDir=", "init", "--quiet")
         shape = work / "output.json"
         shape.write_text(json.dumps(schema(names)), encoding="utf-8")
-        with subprocess.Popen(
-            args + ["--output-schema", str(shape), "-"], cwd=work, env=env,
-            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-            start_new_session=True,
-        ) as proc:
+        with ExitStack() as stack:
+            # Serialize process creation with pause/stop. No model call runs
+            # under the database lock. The prompt is sent only after commit.
+            with admission() as allowed:
+                if allowed is False:
+                    return None
+                proc = stack.enter_context(subprocess.Popen(
+                    args + ["--output-schema", str(shape), "-"], cwd=work, env=env,
+                    stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                    start_new_session=True))
             try:
                 raw, _ = proc.communicate(text.encode(), timeout=timeout)
             except BaseException:
@@ -145,6 +146,33 @@ def reserve(root, expected):
         s.update(phase="executing", ticket=secrets.token_hex(12), receipt_seq=s["seq"] + 1)
         text = prompt(s, root)
     return s, text, step["files"]
+
+
+@contextmanager
+def admission(root, expected):
+    """An unstarted process can safely release its ticket. A lost result cannot."""
+    with ledger.transaction(root) as s:
+        require(s.get("surface") == "cli" and s["run"] == expected["run"]
+                and s["owner"] == expected["owner"] and s["phase"] == "executing"
+                and s["receipt_seq"] == expected["seq"], "unbound_launch")
+        if s["paused"]:
+            if s.get("revoked"):
+                ledger.finish(s, "stopped", "revoked")
+            else:
+                step = s["plan"]["steps"][len(s["records"])]
+                if "change" in step:
+                    s["changes"].pop()
+                    s["revision"] -= 1
+                s.pop("receipt_seq")
+                s.pop("ticket")
+                s["phase"] = "ready"
+            yield False
+        else:
+            ledger.guard(s, expected["run"], expected["seq"], expected["owner"])
+            coordinator.verify_checkout(s, root)
+            s["receipt_seq"] = s["seq"] + 1
+            yield True
+    expected.update(s)
 
 
 def receive(root, expected, worker, answer, seconds):
@@ -179,7 +207,15 @@ def drive(root, state, report):
             expected, text, names = reserve(root, state)
             report(status(root))
             started = time.monotonic()
-            worker, answer = invoke(text, names)
+            if status(root)["paused"]:
+                # Stop even before local CLI discovery or scratch setup.
+                with admission(root, expected) as allowed:
+                    require(not allowed, "unexpected_launch")
+                return status(root)
+            response = invoke(text, names, admission=lambda: admission(root, expected))
+            if response is None:
+                return status(root)
+            worker, answer = response
             state = receive(root, expected, worker, answer, time.monotonic() - started)
             continue
         require(state["phase"] == "retired", "unknown_outcome_do_not_retry")

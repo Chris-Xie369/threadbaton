@@ -30,7 +30,7 @@ def encoded(rows):
     return b"\n".join(json.dumps(row).encode() for row in rows)
 
 
-def output(text, names):
+def output(text, names, **kwargs):
     data = json.loads(text.splitlines()[-1])
     i = data["brief"]["step"]
     return uid(), json.dumps(dict(ticket=data["ticket"], summary="done" + str(i),
@@ -132,7 +132,7 @@ class CLITests(unittest.TestCase):
     def test_three_workers_inherit_latest_brief(self):
         prompts = []
 
-        def observe(text, names):
+        def observe(text, names, **kwargs):
             self.assertNotIn("NOT-TO-BE-SHARED", text)
             prompts.append(json.loads(text.splitlines()[-1]))
             return output(text, names)
@@ -155,7 +155,7 @@ class CLITests(unittest.TestCase):
         self.assertNotIn("done2", json.dumps(s))
 
     def test_changed_workspace_before_answer_freezes(self):
-        def edit(text, names):
+        def edit(text, names, **kwargs):
             self.draft.write_text("new user edit")
             return output(text, names)
         with self.assertRaisesRegex(Blocked, "checkout_changed"):
@@ -166,7 +166,7 @@ class CLITests(unittest.TestCase):
     def test_duplicate_thread_refused(self):
         thread = uid()
         with self.assertRaisesRegex(Blocked, "not_fresh"):
-            self.start(lambda text, names: (thread, output(text, names)[1]))
+            self.start(lambda text, names, **kwargs: (thread, output(text, names)[1]))
         self.assertTrue((self.root / "one.py").exists())
         self.assertFalse((self.root / "two.py").exists())
 
@@ -186,7 +186,7 @@ class CLITests(unittest.TestCase):
         self.assertEqual(cli.control(self.root, "close", checkpoint)["phase"], "stopped")
 
     def test_paused_receipt_resumes_without_second_call(self):
-        def pause(text, names):
+        def pause(text, names, **kwargs):
             cli.control(self.root, "pause", cli.status(self.root)["checkpoint"])
             return output(text, names)
         result = self.start(pause)
@@ -201,7 +201,7 @@ class CLITests(unittest.TestCase):
         self.assertEqual(done["phase"], "done")
 
     def test_stopped_receipt_cannot_write_or_restart(self):
-        def stop(text, names):
+        def stop(text, names, **kwargs):
             cli.control(self.root, "stop", cli.status(self.root)["checkpoint"])
             return output(text, names)
         result = self.start(stop)
@@ -210,8 +210,50 @@ class CLITests(unittest.TestCase):
         with self.assertRaises(Blocked):
             cli.resume(self.root, result["checkpoint"])
 
+    def test_progress_callback_stop_prevents_even_invocation(self):
+        def cancel(row):
+            if row["phase"] == "executing":
+                cli.control(self.root, "stop", row["checkpoint"])
+        with patch.object(cli, "invoke", side_effect=output) as worker:
+            result = cli.run(self.root, self.plan, self.confirm, report=cancel)
+        worker.assert_not_called()
+        self.assertEqual(result["phase"], "stopped")
+        self.assertFalse((self.root / "one.py").exists())
+
+    def test_paused_before_revision_does_not_duplicate_change(self):
+        def pause(row):
+            if row["phase"] == "executing" and row["steps_done"] == 1:
+                cli.control(self.root, "pause", row["checkpoint"])
+        result = self.start(report=pause)
+        self.assertTrue(result["paused"])
+        self.assertEqual(result["phase"], "ready")
+        self.assertEqual(ledger.lookup(self.root)["changes"], [])
+        with patch.object(cli, "invoke", side_effect=output) as worker:
+            cli.resume(self.root, result["checkpoint"])
+        self.assertEqual(worker.call_count, 2)
+        self.assertEqual([r["revision"] for r in ledger.lookup(self.root)["records"]], [1, 2, 2])
+
+    def test_cancel_during_command_setup_prevents_process_creation(self):
+        def cancel(command):
+            cli.control(self.root, "stop", cli.status(self.root)["checkpoint"])
+            return "/no-worker-should-launch"
+        with patch("shutil.which", side_effect=cancel):
+            result = cli.run(self.root, self.plan, self.confirm)
+        self.assertEqual(result["phase"], "stopped")
+        self.assertEqual(result["workers"], 0)
+
+    def test_workspace_change_during_cli_setup_blocks_launch(self):
+        def edit(command):
+            self.draft.write_text("local change")
+            return "/no-worker-should-launch"
+        with patch("shutil.which", side_effect=edit):
+            with self.assertRaisesRegex(Blocked, "checkout_changed"):
+                cli.run(self.root, self.plan, self.confirm)
+        self.assertEqual(self.draft.read_text(), "local change")
+        self.assertFalse((self.root / "one.py").exists())
+
     def test_changed_outputs_during_pause_block_resume(self):
-        def pause(text, names):
+        def pause(text, names, **kwargs):
             if names == ["two.py"]:
                 cli.control(self.root, "pause", cli.status(self.root)["checkpoint"])
             return output(text, names)

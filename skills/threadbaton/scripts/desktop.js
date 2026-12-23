@@ -131,12 +131,12 @@
       sample.source = from?.[1];
       sample.clean = items.every(i => {
         if (i.type === "commandExecution") {
-          return i.cwd === root && i.status === "completed" && i.exitCode === 0;
+          return first && i.cwd === root && i.status === "completed" && i.exitCode === 0;
         }
         return ["agentMessage", "reasoning", "contextCompaction", "functionCallOutput",
                 "plan"].includes(i.type);
       });
-      if (first) sample.commands = items.filter(i => i.type === "commandExecution");
+      sample.commands = items.filter(i => i.type === "commandExecution");
       const last = items.filter(i => i.type === "agentMessage").at(-1);
       check(last?.text && !last.truncated, "missing_answer");
       sample.answer = last.text;
@@ -189,18 +189,21 @@
     const create = state.phase === "ready";
     await membership(create);
     await local("intent");
+    const prompt = state.prompt;
+    // A pause or a checkout change during the intent report cancels dispatch.
+    await local("dispatch");
     const threadId = state.workers.at(-1);
     if (state.phase === "creating") {
       const receipt = await writeReceipt(await host.mcp__codex_app__create_thread({
         target: {type: "project", projectId: state.project, environment: {type: "local"}},
         title: "ThreadBaton · " + (state.steps_done + 1),
-        model: state.settings.model, thinking: state.settings.reasoning_effort, prompt: state.prompt
+        model: state.settings.model, thinking: state.settings.reasoning_effort, prompt
       }));
       check(receipt.hostId === "local" && receipt.threadId, "creation_not_confirmed");
       await local("receipt", {thread: receipt.threadId});
     } else if (state.phase === "sending") {
       const receipt = await writeReceipt(await host.mcp__codex_app__send_message_to_thread({
-        threadId, hostId: "local", prompt: state.prompt,
+        threadId, hostId: "local", prompt,
         model: state.settings.model, thinking: state.settings.reasoning_effort
       }));
       check(receipt.threadId === threadId && receipt.turnId, "send_not_confirmed");

@@ -19,7 +19,7 @@ if [[ -e "$ledger" || -L "$ledger" ]]; then
   phase=$(cd "$root" && python3 -IB "$dest/scripts/commands.py" relay status --surface desktop |
     python3 -IB -c 'import json,sys; print(json.load(sys.stdin)["phase"])')
   case "$phase" in
-    done|stopped) ;;
+    done|stopped|off) ;;
     *) echo "协调任务尚未结束，请先核对并停止任务。未卸载。"; exit 1 ;;
   esac
 fi

@@ -137,6 +137,19 @@ def proposal(text, ticket, names):
     return data
 
 
+def previous_files(root, records):
+    """Transfer only the verified additions from this task, never a user draft."""
+    previous = {}
+    for record in records:
+        for name, digest in record["outputs"].items():
+            path = root / name
+            require(path.resolve() == path, "linked_path")
+            data = path.read_bytes()
+            require(sha(data) == digest, "changed_inherited_output")
+            previous[name] = data.decode("utf-8")
+    return previous
+
+
 @contextmanager
 def parent_dir(root, name):
     flags = os.O_DIRECTORY | os.O_RDONLY | os.O_NOFOLLOW

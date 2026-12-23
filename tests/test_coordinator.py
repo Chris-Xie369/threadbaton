@@ -90,13 +90,14 @@ class CoordinatorTests(unittest.TestCase):
             self.step("sample", sample=self.sample)
         self.assertEqual(self.result["phase"], "identified")
 
-    def propose(self, names, compactions=()):
+    def propose(self, names, compactions=(), commands=()):
         msg = self.step("intent")["prompt"]
         tid = uid()
         self.step("receipt", thread=self.thread, turn=tid)
         self.sample["turns"].insert(0, dict(id=tid, status="completed",
                                            compactions=list(compactions)))
         self.sample["answer"] = json.dumps(dict(ticket=self.ticket, summary="ready", files=names))
+        self.sample["commands"] = list(commands)
         for _ in range(2):
             self.step("sample", sample=self.sample)
         self.assertEqual(self.result["phase"], "proposed")
@@ -117,6 +118,8 @@ class CoordinatorTests(unittest.TestCase):
             if index:
                 self.assertIn("keep case", msg)
                 self.assertIn(handoff_files.sha(b"one=1\n"), msg)
+                self.assertIn("one=1", msg)
+                self.assertNotIn("uncommitted", msg)
             self.assertFalse((self.root / name).exists())
             with self.assertRaises(Blocked):
                 self.step("apply")
@@ -139,6 +142,25 @@ class CoordinatorTests(unittest.TestCase):
             self.propose({"other.py": "x=0"})
         self.assertFalse((self.root / "other.py").exists())
         self.assertEqual(coordination.lookup(self.root)["phase"], "working")
+
+    def test_command_success_does_not_grant_access(self):
+        self.begin()
+        self.identify()
+        with self.assertRaisesRegex(Blocked, "unexpected_worker_command"):
+            self.propose({"one.py": "a=1"}, commands=[
+                dict(command="unexpected_program", cwd=str(self.root), status="completed", exitCode=0)])
+        self.assertFalse((self.root / "one.py").exists())
+
+    def test_oversized_desktop_brief_rejected_before_sending(self):
+        self.begin()
+        self.identify()
+        self.propose({"one.py": "#" + "x" * 32000})
+        self.retire()
+        self.step("apply")
+        self.identify()
+        with self.assertRaisesRegex(Blocked, "desktop_brief_too_large"):
+            self.step("intent")
+        self.assertEqual(coordination.lookup(self.root)["phase"], "identified")
 
     def test_proposal_shape_and_syntax(self):
         raw = dict(ticket="A", summary="done", files={"one.py": "v=1\n"})
@@ -291,6 +313,31 @@ class CoordinatorTests(unittest.TestCase):
         with self.assertRaises(Blocked):
             coordinator.execute(self.root, request, self.owner)
         self.assertEqual(self.resume()["workers"], [thread])
+
+    def test_stop_after_intent_prevents_dispatch(self):
+        self.begin()
+        self.step("intent")
+        self.control("stop")
+        with self.assertRaisesRegex(Blocked, "stale"):
+            self.step("dispatch")
+
+    def test_dispatch_once_and_preserve_late_receipt(self):
+        self.begin()
+        self.step("intent")
+        self.step("dispatch")
+        with self.assertRaisesRegex(Blocked, "unbound_dispatch"):
+            self.step("dispatch")
+        self.control("pause")
+        thread = uid()
+        self.step("receipt", thread=thread)
+        self.assertEqual(self.resume()["workers"], [thread])
+
+    def test_edit_after_intent_prevents_dispatch(self):
+        self.begin()
+        self.step("intent")
+        (self.root / "draft").write_text("a new edit")
+        with self.assertRaisesRegex(Blocked, "checkout_changed"):
+            self.step("dispatch")
 
     def test_stop_during_test_aborts_write(self):
         self.plan["check"] = "unittest"
