@@ -20,6 +20,7 @@ def build(dest):
             "threadbaton/scripts/store.py",
             "threadbaton/scripts/desktop_observer.py",
             "threadbaton/scripts/coordination.py",
+            "threadbaton/scripts/cli_relay.py",
             "threadbaton/scripts/coordinator.py",
             "threadbaton/scripts/handoff_files.py",
             "threadbaton/scripts/desktop.js",

@@ -91,8 +91,27 @@ const api = {
 };
 const plan={goal:"private goal",check:"syntax",switch:"milestone",steps:[
   {task:"one",files:["first.py"]},{task:"two",change:"change two",files:["second.py"]}]};
+const failure = process.argv[2];
+let attempted = 0;
+if (failure) {
+  const method = {create:"create_thread", send:"send_message_to_thread",
+                  archive:"set_thread_archived", unknown:"create_thread"}[failure];
+  api["mcp__codex_app__" + method] = () => {
+    attempted++;
+    return {isError:true, content:[{type:"text", text:failure === "unknown" ? "timeout" :
+      "MCP tool call requires approval, but approval policy is never"}]};
+  };
+}
 coordinate(api,{root,authorized:true,plan,settings}).then(result=>{
+  assert(!failure);
   assert.equal(result.workers,2);
   assert(rows.every(r=>r.archived && r.turns.length===2));
   console.log(JSON.stringify(result));
-}).catch(error=>{ console.error(error); process.exitCode=1; });
+}).catch(error=>{
+  if (!failure) { console.error(error); process.exitCode=1; return; }
+  assert.equal(attempted, 1);
+  assert.equal(error.message, failure === "unknown" ? "native_request_unconfirmed" :
+               "desktop_approval_unavailable");
+  assert(!fs.existsSync("first.py"));
+  console.log(JSON.stringify({failure}));
+});

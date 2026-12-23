@@ -1,0 +1,128 @@
+{
+  "version": "0.5.0-rc.2",
+  "cli": "0.177.4",
+  "distinct_workers": 9,
+  "zip_sha256": "2b4ef947d10aabfb1c882bc962ed74cd30e3f4f447942fb8ffbb7869ecc841fd",
+  "trials": {
+    "books": {
+      "plan_hash": "63911a170e4b1b7a32700198f652c19409645d9b99129da43fcc977572c16796",
+      "steps": [
+        {
+          "step": 1,
+          "revision": 1,
+          "exited": true,
+          "seconds": 14.12,
+          "outputs": {
+            "late_fee.py": "23fdea4aa4e9b39c7742c1510a19ffddbbdb84eb9ffeb067c0c0b391ce54f223",
+            "test_late_fee.py": "b19188434816a811dd7024ddcce053177f7adb24a429ed9119383a53c09c3c7f"
+          }
+        },
+        {
+          "step": 2,
+          "revision": 2,
+          "exited": true,
+          "seconds": 13.56,
+          "outputs": {
+            "library_totals.py": "607ccaae833169ccb3a23694da2d5f791e67e2b683c81cfbd27edf3fec29a6c5",
+            "test_library_totals.py": "8072db16f62b5ee32e1554875559ea99e3aa8fd391f4a4c8a83d8e6251f97c13"
+          }
+        },
+        {
+          "step": 3,
+          "revision": 2,
+          "exited": true,
+          "seconds": 20.71,
+          "outputs": {
+            "library_app.py": "ccc6f52c8b73e3b2b82b34663d68f142f599630cd934da0b34a27067b31af033",
+            "test_library_app.py": "453a8c3ccfc144d904aecdba21340678002358b929195659b5c87fa7f56791e7"
+          }
+        }
+      ],
+      "tests": 13,
+      "tracked_edit_preserved": true,
+      "untracked_preserved": true,
+      "index_unchanged": true,
+      "seconds": 48.97
+    },
+    "names": {
+      "plan_hash": "6a0053515e10ad7e2b25c28a9b57700f57b8b64dd05b0cbb04c77b86090bafdc",
+      "steps": [
+        {
+          "step": 1,
+          "revision": 1,
+          "exited": true,
+          "seconds": 14.07,
+          "outputs": {
+            "attendees.py": "0014dd1d85bbb597abb4bd403f6ed72df9518fa507b56641611cac53062469fb",
+            "test_attendees.py": "6d19dbc7f36c856e06c4ceb6bf286fa53fb4cbcb3ddf32884b9a4bbd65ed8758"
+          }
+        },
+        {
+          "step": 2,
+          "revision": 2,
+          "exited": true,
+          "seconds": 14.98,
+          "outputs": {
+            "attendance.py": "fd414bc7ec21b214b5a9f967300ee125d0dcffd5e80434ec562902549b58b2e4",
+            "test_attendance.py": "76b16e356de78f66bd037db7ddcae5c3cad79936344fbae622005c80793eaa46"
+          }
+        },
+        {
+          "step": 3,
+          "revision": 2,
+          "exited": true,
+          "seconds": 15.96,
+          "outputs": {
+            "attendance_csv.py": "37c124fe68a739a0086513a263e3b097f127f179b82ff443d2016c42448af58f",
+            "test_attendance_csv.py": "a5032a35a6e3d2064c93a4e17ca8dad5deab96fcba9eb0b41f5b26454f2511dc"
+          }
+        }
+      ],
+      "tests": 13,
+      "tracked_edit_preserved": true,
+      "untracked_preserved": true,
+      "index_unchanged": true,
+      "seconds": 45.7
+    },
+    "rides": {
+      "plan_hash": "e1f59c0c06059deaa260f2f639828068df7a0f095177fd549137efb03ffd0052",
+      "steps": [
+        {
+          "step": 1,
+          "revision": 1,
+          "exited": true,
+          "seconds": 16.2,
+          "outputs": {
+            "ride_time.py": "7e5b0e3db09e52380cf4fa5a6f286afb78364627353e07186d0fc30f1243c994",
+            "test_ride_time.py": "c3ec8c4a2728779e97d1e7378348a1da08e2ca7a06edb19534624a389b2b52af"
+          }
+        },
+        {
+          "step": 2,
+          "revision": 2,
+          "exited": true,
+          "seconds": 14.36,
+          "outputs": {
+            "rides.py": "c43c786381edaf5e393c7bc0c26f024280d697fb5fae44716e7c7f830a654962",
+            "test_rides.py": "de180d1ccef2a1789da93ab833b1b227b28ad2ae2870335a019910db9ff5ab7f"
+          }
+        },
+        {
+          "step": 3,
+          "revision": 2,
+          "exited": true,
+          "seconds": 18.85,
+          "outputs": {
+            "ride_report.py": "d1fedc1a54ae6c7059473760c706bc7c62835aec453dcc51d8f9ca8405ca7bf5",
+            "test_ride_report.py": "89713749c449b04c9a6e47c2914d0a284345b9639f7c9ccee615ca569734b145"
+          }
+        }
+      ],
+      "tests": 17,
+      "tracked_edit_preserved": true,
+      "untracked_preserved": true,
+      "index_unchanged": true,
+      "seconds": 50.08
+    }
+  }
+}

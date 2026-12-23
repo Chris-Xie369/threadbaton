@@ -1,0 +1,29 @@
+{
+  "goal": "用 Python 3.9+ 标准库统计自行车骑行时间。每步只给出对应代码与 unittest 单元测试，自测每步至少两个 test_ 方法。无需工具，使用前序成果作为依据，文件都在根目录。最初准备让日报输出英文，并以 60 分钟为达标线。",
+  "switch": "milestone",
+  "check": "syntax",
+  "steps": [
+    {
+      "task": "新增 ride_time.py 的 minutes(text)。只接受严格的 24 小时 ASCII HH:MM 字符串，00:00 至 23:59，返回当天的分钟数，任何不合法输入包括多余空格、非字符串、单个小时数字或尾部换行都抛 ValueError。另写 test_ride_time.py。",
+      "files": [
+        "ride_time.py",
+        "test_ride_time.py"
+      ]
+    },
+    {
+      "change": "日报统一使用中文，达标线改为 45 分钟，达到即算。日报输出规则为“骑行N次，共M分钟，已达标”或“骑行N次，共M分钟，未达标”，没有多余空格或换行。",
+      "task": "新增 rides.py 的 duration(start, end) 复用 minutes，返回单次骑行分钟数。结束早于开始按跨午夜到次日计算，起止相同为 0。无效时间仍抛 ValueError。另写 test_rides.py。",
+      "files": [
+        "rides.py",
+        "test_rides.py"
+      ]
+    },
+    {
+      "task": "新增 ride_report.py 的 daily(trips)，接受若干 (start, end) 元组构成的列表，复用 duration，返回严格符合最新版日报要求的字符串。按当日所有骑行总分钟数判断是否达标。支持空列表，零分钟骑行也计一次。非法时间抛 ValueError。另写 test_ride_report.py。",
+      "files": [
+        "ride_report.py",
+        "test_ride_report.py"
+      ]
+    }
+  ]
+}

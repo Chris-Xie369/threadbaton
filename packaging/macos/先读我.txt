@@ -1,18 +1,18 @@
-ThreadBaton 接棒   0.5.0-rc.1   |   Codex 桌面端 · macOS
+ThreadBaton 接棒   0.5.0-rc.2   |   Codex 桌面端与终端 · macOS
 ──────────────────────────────────────
 换个聊天，接着干。默认手动交接，也可选择辅助或自动模式。
 
 01   安装到一个项目
 
 解压后保留整个文件夹。双击「安装.command」，选择 Codex 正在开发的项目根目录。
-安装器只复制十个文件到该项目的 .agents/skills/threadbaton/。
+安装器只复制十一个文件到该项目的 .agents/skills/threadbaton/。
 无需 Python、管理员权限或 API 密钥。已有同名目录会停止，不覆盖原文件。
 若 macOS 阻止脚本，请使用下方手动安装方式，不必更改系统安全设置。
 
 手动安装   在 Finder 项目目录按 Command + Shift + . 显示隐藏文件。
 创建 .agents 文件夹，里面创建 skills，把包里的整个 threadbaton 文件夹复制进去。
 已有同名文件夹请先核对，勿覆盖。最终应有 .agents/skills/threadbaton/SKILL.md。
-Git 项目中会出现十个新文件。本地试用时不要把它们一起提交。
+Git 项目中会出现十一个新文件。本地试用时不要把它们一起提交。
 
 02   自检
 
@@ -69,7 +69,30 @@ $threadbaton 准备交接
 
 我确认旧会话已停写，相关在途任务已受控。允许你按刚核对的记录接手，只做下一步并验证。
 
-04   用前台协调接棒完成一个小任务
+04   在终端分两步完成一个小任务
+
+使用已登录的 Codex CLI、Python 3.9+ 和有初始提交的独立 Git 项目。以下命令在项目根目录运行。
+请只使用未绑定其他界面的项目。整个过程会调用模型，每步一次。终端退出后不会在后台继续。
+
+将下一行保存为新文件 plan.json。不要把凭据放进计划或新文件。
+{"goal":"用 Python 标准库将整数小时换成分钟。","switch":"milestone","check":"syntax","steps":[{"task":"编写 to_minutes(hours)，负数报 ValueError。","files":["minutes.py"]},{"task":"按已有实现写用法和两个例子。","files":["minutes-guide.md"]}]}
+
+python3 -IB .agents/skills/threadbaton/scripts/commands.py mode automatic --surface cli
+python3 -IB .agents/skills/threadbaton/scripts/cli_relay.py preview plan.json
+
+核对目录、任务和文件名。确认后把 CODE 换成预览里的 confirm 值再运行。
+
+python3 -IB .agents/skills/threadbaton/scripts/cli_relay.py run plan.json --confirm CODE
+
+第一棒退出且语法检查通过才会写入 minutes.py。第二棒继承第一棒的成果，写使用说明。
+默认示例不执行生成的代码。每一步只新建列出的文件。已有同名文件会阻止启动。
+在相同目录另开终端，用同一脚本的 status 查看进度。要暂停、恢复或停止，使用
+pause --checkpoint ID、resume --checkpoint ID 或 stop --checkpoint ID。ID 取自 status。
+在途请求可能仍需结束。结果不明时停止并人工检查，不重复启动。详见安装目录下的 SKILL.md。
+
+05   在 Desktop 前台协调（实验）
+
+需当前聊天能获准创建、发送和归档。若没有审批入口，请保留手动交接。不会自动切换到终端。
 
 仅限已建立提交的本地 Git 项目。需要 Python 3.9 或以上版本，以及支持原生聊天工具的 Codex Desktop。
 先在独立项目试用。发送「$threadbaton 设置模式 automatic」，再按自己的需求发送类似下面的请求。
@@ -88,12 +111,12 @@ $threadbaton 协调接棒。我授权当前聊天在这个项目创建、投递�
 可另选按压缩轮次换棒，未达到条件会在本步后停止。此入口没有按百分比自动接管日常聊天。
 本机临时检查点位于 /tmp/threadbaton-用户编号，下线清理后不能恢复。请不要在任务里填写凭据。
 
-05   停用和卸载
+06   停用和卸载
 
-双击「卸载.command」并选同一项目。仅移除与包内版本一致的十个文件。
-手动卸载时只移除自己安装的十个文件。保留自己的记录和其他 Skill。
+双击「卸载.command」并选同一项目。仅移除与包内版本一致的十一个文件。
+手动卸载时只移除自己安装的十一个文件。保留自己的记录和其他 Skill。
 若想保留安装但不触发，在当前请求中明确说明“这次不要使用 ThreadBaton”。
 
-这是 ThreadBaton 0.5.0-rc.1 项目级 Skill。不会常驻或偷偷修改项目，只在用户明确要求时执行交接。
+这是 ThreadBaton 0.5.0-rc.2 项目级 Skill。不会常驻或偷偷修改项目，只在用户明确要求时执行交接。
 只读等待依靠助手遵循指令，不能强制锁住文件。助手仍使用 Codex 自身的模型服务。
 本安装包采用 MIT 许可证，详见随包 LICENSE。未上架插件市场。

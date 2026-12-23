@@ -1,0 +1,29 @@
+{
+  "goal": "为图书馆做一个纯 Python 3.9+ 标准库的逾期费小工具。代码和测试均在根目录。所有实现和单元测试要可直接用 unittest discover 运行。每棒只给出自己这一步的代码和测试，每棒至少两个 test_ 方法。已提供的前序成果直接参照，不调用工具。无需在这里实际运行测试，终验会运行。原始方案使用整数分计价，命令行默认 JSON。",
+  "check": "syntax",
+  "switch": "milestone",
+  "steps": [
+    {
+      "task": "late_fee.py 定义 fee(days) 返回逾期天数的费用（整数分）。前 2 天免费，之后每天 25 分，单本上限 300 分。负数、非整数或 bool 抛 ValueError。另写 test_late_fee.py。",
+      "files": [
+        "late_fee.py",
+        "test_late_fee.py"
+      ]
+    },
+    {
+      "change": "命令行默认中文文本，只有 --json 输出 JSON。馆名固定为青禾。其余计费规则不变。",
+      "task": "依据上一步 late_fee.py。新增 library_totals.py 的 report(days_list) 复用 fee 返回字典，只有 books 表示图书总数，cents 表示所有图书费用总和，空列表也有效。另写 test_library_totals.py。",
+      "files": [
+        "library_totals.py",
+        "test_library_totals.py"
+      ]
+    },
+    {
+      "task": "依据前序成果 library_totals.py，调用 report，新增脚本 library_app.py。命令参数为一个或多个逾期天数，输出格式服从最新版要求。文本为“馆名 N 本 M 分”（实际馆名、数目和费用替换占位，单空格），JSON 与 report 一致。末尾换行。参数非法退出 2，stdout 空，无 traceback。另写 test_library_app.py，可用 subprocess 和 sys.executable 测 CLI。",
+      "files": [
+        "library_app.py",
+        "test_library_app.py"
+      ]
+    }
+  ]
+}

@@ -8,6 +8,15 @@
     check(response && !response.isError, "native_request_unconfirmed");
     return JSON.parse(response.content[0].text);
   };
+  async function writeReceipt(response) {
+    // Only the host's exact pre-dispatch rejection rules out a lost receipt.
+    if (response?.isError === true && response.content?.length === 1 &&
+        response.content[0]?.text === "MCP tool call requires approval, but approval policy is never") {
+      await local("denied");
+      throw new Error("desktop_approval_unavailable");
+    }
+    return unpack(response);
+  }
   check(typeof root === "string" && root.startsWith("/") && authorized === true,
         "explicit_project_authorization_required");
   for (const name of ["list_projects", "list_threads", "read_thread", "create_thread",
@@ -182,7 +191,7 @@
     await local("intent");
     const threadId = state.workers.at(-1);
     if (state.phase === "creating") {
-      const receipt = unpack(await host.mcp__codex_app__create_thread({
+      const receipt = await writeReceipt(await host.mcp__codex_app__create_thread({
         target: {type: "project", projectId: state.project, environment: {type: "local"}},
         title: "ThreadBaton · " + (state.steps_done + 1),
         model: state.settings.model, thinking: state.settings.reasoning_effort, prompt: state.prompt
@@ -190,7 +199,7 @@
       check(receipt.hostId === "local" && receipt.threadId, "creation_not_confirmed");
       await local("receipt", {thread: receipt.threadId});
     } else if (state.phase === "sending") {
-      const receipt = unpack(await host.mcp__codex_app__send_message_to_thread({
+      const receipt = await writeReceipt(await host.mcp__codex_app__send_message_to_thread({
         threadId, hostId: "local", prompt: state.prompt,
         model: state.settings.model, thinking: state.settings.reasoning_effort
       }));
@@ -198,7 +207,7 @@
       await local("receipt", {thread: threadId, turn: receipt.turnId});
     } else if (state.phase === "archiving") {
       check(threadId && threadId !== state.owner, "archive_guard");
-      const receipt = unpack(await host.mcp__codex_app__set_thread_archived({
+      const receipt = await writeReceipt(await host.mcp__codex_app__set_thread_archived({
         threadId, hostId: "local", source: "codex", archived: true
       }));
       check(receipt.threadId === threadId && receipt.archived === true, "archive_not_confirmed");

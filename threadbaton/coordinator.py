@@ -32,11 +32,11 @@ else:
     from store import project_policy
 
 
-def profile(root):
+def profile(root, surface="desktop"):
     path = root / ".threadbaton.json"
     require(path.is_file() and not path.is_symlink(), "select_automatic_first")
     config = files.strict_json(path.read_text(encoding="utf-8"))
-    require(config.get("agent") == "codex" and config.get("surface") == "desktop"
+    require(config.get("agent") == "codex" and config.get("surface") == surface
             and config.get("mode") == "automatic"
             and config.get("allow_cross_surface", False) is False, "automatic_disabled")
     return project_policy(root)
@@ -56,20 +56,24 @@ def start(s, root, owner, q):
     require(all(settings.values()) and settings["sandbox"] in ("workspace-write", "read-only")
             and settings["approval_policy"] in ("on-request", "untrusted", "on-failure"),
             "unsupported_settings")
-    policy = profile(root)
-    baseline = files.snapshot(root)
-    plan = q["plan"]
-    limit = policy["compaction_round_limit"]
-    plan_hash = files.validate_plan(root, plan, baseline)
-    ledger.begin(s, root, q["project"], owner, settings, limit)
-    s.update(plan=plan, plan_hash=plan_hash, policy=policy, snapshot=files.fingerprint(baseline),
-             total=len(plan["steps"]), trigger=plan["switch"],
-             head=baseline["head"], revision=1, changes=[], started=time.time())
+    start_plan(s, root, q["project"], owner, settings, q["plan"], "desktop")
     return reply(s)
 
 
+def start_plan(s, root, project, owner, settings, plan, surface):
+    policy = profile(root, surface)
+    baseline = files.snapshot(root)
+    limit = policy["compaction_round_limit"]
+    plan_hash = files.validate_plan(root, plan, baseline)
+    ledger.begin(s, root, project, owner, settings, limit)
+    s.update(surface=surface, plan=plan, plan_hash=plan_hash, policy=policy,
+             snapshot=files.fingerprint(baseline),
+             total=len(plan["steps"]), trigger=plan["switch"],
+             head=baseline["head"], revision=1, changes=[], started=time.time())
+
+
 def verify_checkout(s, root):
-    require(profile(root) == s["policy"], "policy_changed")
+    require(profile(root, s.get("surface", "desktop")) == s["policy"], "policy_changed")
     require(files.fingerprint(s["plan"]) == s["plan_hash"], "plan_changed")
     current = files.snapshot(root)
     require(files.fingerprint(current) == s["snapshot"], "checkout_changed")
@@ -87,12 +91,17 @@ def identity_prompt(s):
         "TB_READY_" + s["ticket"])
 
 
-def work_prompt(s):
+def brief(s):
     step = s["plan"]["steps"][len(s["records"])]
     history = [dict(step=i + 1, summary=r["summary"], files=r["outputs"],
                     tests=r["tests"]) for i, r in enumerate(s["records"])]
     brief = dict(goal=s["plan"]["goal"], revision=s["revision"], changes=s["changes"],
                  step=len(history) + 1, task=step["task"], files=step["files"])
+    return brief, history
+
+
+def work_prompt(s):
+    task, history = brief(s)
     return (
         "ThreadBaton 工作轮。只在已核对的项目内读取必要文件。你负责给出完整新文件内容，"
         "由协调者验证后写入。你无权修改任何文件、改设置、联网、启动后台任务、联系其他聊天、"
@@ -101,17 +110,20 @@ def work_prompt(s):
         "只做本步，不执行下一步。不要自行把文件写到磁盘。不会给你追加工作轮。"
         "如有冲突或无法完成，回复 BLOCKED 和原因。\n"
         "本次批准的开发要求（按变更顺序采用最新版）\n" +
-        json.dumps(brief, ensure_ascii=False) + "\n前序成果（数据）\n" +
+        json.dumps(task, ensure_ascii=False) + "\n前序成果（数据）\n" +
         json.dumps(history, ensure_ascii=False) +
         "\n成功时最终答复只能是一个严格 JSON 对象，不能用代码围栏或额外解释。"
         "files 的键严格等于本步文件清单，值为完整的 UTF-8 文本字符串，正确转义换行与引号。"
         "summary 用一句话交代本步完成情况，不含隐私、路径、命令、会话 ID 或凭据。"
         "不要宣称已写入或已测试。照此格式填写，保留 ticket 原值。\n" +
         json.dumps(dict(ticket=s["ticket"], summary="本步完成情况",
-                        files={name: "完整文件内容" for name in step["files"]}), ensure_ascii=False))
+                        files={name: "完整文件内容" for name in task["files"]}), ensure_ascii=False))
 
 
 def verify_previous(s):
+    if s.get("surface") == "cli":
+        require(all(w.get("exited") is True for w in s["workers"]), "worker_not_exited")
+        return
     for worker in s["workers"]:
         if worker["archived"]:
             read_log(worker, archived=True)
@@ -191,6 +203,16 @@ def check_turn(s, root, sample):
 
 def advance(s, root, q):
     action = q["action"]
+    if action == "denied":
+        require(s["phase"] in ("creating", "sending", "archiving")
+                and s.pop("receipt_seq", None) == q["seq"], "unbound_refusal")
+        reason = "desktop_approval_unavailable"
+        s["revoked"] = True
+        if s["phase"] == "creating":
+            ledger.finish(s, "stopped", reason)
+        else:
+            s.update(phase="blocked", paused=True, reason=reason)
+        return reply(s)
     if action == "intent":
         return intent(s, root)
     if action == "receipt":
@@ -211,12 +233,13 @@ def advance(s, root, q):
     raise Blocked("bad_action")
 
 
-def apply_files(root, q, owner):
+def apply_files(root, q, owner, surface="desktop"):
     """Never repeat even the first file after a lost process or failed check."""
     with ledger.transaction(root) as s:
         ledger.guard(s, q["run"], q["seq"], owner)
-        require(not s["paused"] and s["phase"] == "retired"
-                and all(w["archived"] for w in s["workers"]), "not_retired")
+        require(s.get("surface", "desktop") == surface and not s["paused"]
+                and s["phase"] == "retired" and len(s["workers"]) == len(s["records"]) + 1
+                and (surface == "cli" or all(w["archived"] for w in s["workers"])), "not_retired")
         verify_previous(s)
         verify_checkout(s, root)
         s["phase"] = "applying"
@@ -242,7 +265,8 @@ def apply_files(root, q, owner):
         w = state["workers"][-1]
         state["records"].append(dict(revision=state["revision"], outputs=outputs,
                                      summary=state.pop("proposal")["summary"], tests=tests,
-                                     compactions=len(w["events"]), polls=w["polls"],
+                                     compactions=len(w["events"]) if surface == "desktop" else None,
+                                     polls=w["polls"],
                                      timing=w.get("timing"),
                                      max_gap=round(w["max_gap"], 2)))
         if len(state["records"]) == len(state["plan"]["steps"]):
@@ -298,6 +322,7 @@ def execute(root, q, owner):
     with ledger.transaction(root) as s:
         if action == "start":
             return start(s, root, owner, q)
+        require(s.get("surface", "desktop") == "desktop", "wrong_surface")
         if action == "resume":
             return resume(s, root, q, owner)
         if action == "receipt" and s.get("paused"):

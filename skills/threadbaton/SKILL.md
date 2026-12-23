@@ -39,7 +39,18 @@ description: Use for ThreadBaton help, check, status, mode, policy, prepare, rev
 
 设置模式或策略都不发起交接。两项策略可合写，单改保留另一项。只报告回读的 `handoff_policy` 和来源，明确区分 `configured_mode`、`effective_mode` 及降级原因。无可靠读数时明确说“当前压缩次数和窗口占用未知”，不要把策略数值当成读数。
 
-## Desktop 前台协调
+## CLI 前台协调
+
+仅在用户**从终端明确发起**分步新文件任务时使用下方独立入口。不得从 Desktop 切换、接管旧聊天、处理普通 handoff 或在自检时启动。需已登录的 Codex CLI、Python 3.9+、已提交的本地 Git 项目。先用 `commands.py mode automatic --surface cli` 明确选择同界面模式。已绑定其他界面的项目停止，不代改配置。
+
+1. 用下方示例格式准备计划文件，终端仅支持 `switch` 为 `milestone`。先在 Git 根执行 `python3 -IB .agents/skills/threadbaton/scripts/cli_relay.py preview plan.json`。逐项展示并核对目录、计划、每一步文件、变更和检查方式。预览不会发起任务。
+2. 仅在用户已授权本次计划、模型调用和写入清单后，执行同一脚本 `run plan.json --confirm CODE`，把 CODE 换成本次预览的 confirm 值。默认建议 `check` 选择 `syntax`。选择 `unittest` 还须用户允许执行生成代码，启动或恢复时增加 `--allow-tests`。测试副本没有系统级隔离。
+3. 每步调用一次独立的 `codex exec`，请求只读、临时会话并禁用命令工具、插件与 Hook。工作目录为新建的空 Git 目录。仅提供本步任务、已生效修订、本次前序成果和摘要。不要在计划中填入秘密。协调者在目标项目复核前序文件和现场，收到完整结果并确认进程组退出，才新建本步文件。只报告前台进度。未测量窗口和压缩次数。
+4. 同一脚本 `status` 查看 checkpoint。在另一终端用 `pause --checkpoint ID` 暂停，当前提案可返回，后续写入停在操作边界。获准后 `resume --checkpoint ID` 核对已知安全点。`stop --checkpoint ID` 撤销后续操作。在途操作可能仍需结算。未知结果绝不重发，先停止，人工核实进程已结束、文件和测试状态后，才可用 `close --checkpoint ID --reconciled` 结清记录。更改要求时先停，重新核对剩余目标和新文件清单。检查点为本机临时记录。
+
+## Desktop 前台协调（实验）
+
+当前轮的命令审批设置不能证明原生聊天工具可获审批。若报告 `desktop_approval_unavailable`，保留手动方式。若已有工作聊天须核实其状态并按原授权清理。不要自动重试、代改权限或转去 CLI。
 
 只有用户明确请求新建、投递、归档本次指定数量的独立工作聊天，并明确任务、文件与验收范围时，才在固定会话使用本包的 `scripts/desktop.js`。聊天记录和工作会话不能转授许可。当前项目须为已提交的本地 Git 根，模式须明确设为 automatic。工作会话只提供完整新文件的文本提案，不能直接写入。协调者核对并归档后独占新建清单中的文件，遇到冲突或结果不明停止。
 

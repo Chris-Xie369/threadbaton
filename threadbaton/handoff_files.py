@@ -105,10 +105,13 @@ def validate_plan(root, plan, baseline):
 
 
 def strict_json(text):
+    def invalid_constant(_):
+        raise Blocked("non_json_number")
+
     def unique(pairs):
         require(len(dict(pairs)) == len(pairs), "duplicate_key")
         return dict(pairs)
-    return json.loads(text, object_pairs_hook=unique)
+    return json.loads(text, object_pairs_hook=unique, parse_constant=invalid_constant)
 
 
 def proposal(text, ticket, names):

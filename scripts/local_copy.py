@@ -21,6 +21,7 @@ FILES = (
     "threadbaton/next_session.py",
     "threadbaton/desktop_observer.py",
     "threadbaton/coordination.py",
+    "threadbaton/cli_relay.py",
     "threadbaton/coordinator.py",
     "threadbaton/handoff_files.py",
     "skills/threadbaton/scripts/desktop.js",

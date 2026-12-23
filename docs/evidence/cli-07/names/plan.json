@@ -1,0 +1,29 @@
+{
+  "goal": "用 Python 3.9+ 标准库实现活动签到统计。只给出当前一步的代码和 unittest 测试。文件均在根目录，每步至少两个 test_ 方法。使用前序提供的内容，不使用工具。起初报表列顺序为姓名、次数，按姓名升序，CSV 使用逗号、UTF-8、LF 换行。",
+  "switch": "milestone",
+  "check": "syntax",
+  "steps": [
+    {
+      "task": "创建 attendees.py 的 normalize(name)。用 str.split 将首尾空白去掉并将中间连续空白折叠为一个普通空格，保留原大小写和标点。空结果或非 str 抛 ValueError。增加 test_attendees.py。",
+      "files": [
+        "attendees.py",
+        "test_attendees.py"
+      ]
+    },
+    {
+      "task": "创建 attendance.py 的 counts(names)。用 normalize，按 casefold() 结果合并姓名，保留首次出现的规范化拼写。返回只含 (姓名,次数) 元组的列表，遵从最新版排序规则。无效姓名抛 ValueError。增加 test_attendance.py。",
+      "change": "最终 CSV 列改为次数字段在前、姓名在后，第一行固定为 次数,姓名。按次数降序，次数相同取规范化姓名的 casefold() 升序。其余要求保留。",
+      "files": [
+        "attendance.py",
+        "test_attendance.py"
+      ]
+    },
+    {
+      "task": "创建 attendance_csv.py 的 render(names) 函数，复用 counts 输出符合当前要求的 CSV 字符串（含表头和末尾换行，字段按最少引号规则转义逗号和双引号，空列表也有表头）。增加 test_attendance_csv.py。",
+      "files": [
+        "attendance_csv.py",
+        "test_attendance_csv.py"
+      ]
+    }
+  ]
+}

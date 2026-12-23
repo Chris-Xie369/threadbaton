@@ -414,6 +414,14 @@ class CoordinatorTests(unittest.TestCase):
 @unittest.skipUnless(shutil.which("node"), "Node required for the mock Desktop transport")
 class AdapterTest(unittest.TestCase):
     def test_installed_adapter_without_checkout(self):
+        self.run_adapter()
+
+    def test_native_rejection_is_distinct_from_missing_receipt(self):
+        for error in ("create", "send", "archive", "unknown"):
+            with self.subTest(error=error):
+                self.run_adapter(error)
+
+    def run_adapter(self, error=None):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp).resolve()
             root = fixture(folder)
@@ -427,9 +435,19 @@ class AdapterTest(unittest.TestCase):
             env = dict(os.environ, HOME=str(folder), CODEX_HOME=str(folder / "logs"),
                        CODEX_THREAD_ID=owner)
             try:
-                run = subprocess.run(["node", str(ROOT / "tests/desktop_host.js")],
+                args = ["node", str(ROOT / "tests/desktop_host.js")]
+                run = subprocess.run(args + ([error] if error else []),
                                      env=env, cwd=root, capture_output=True, timeout=60, text=True)
                 self.assertEqual(run.returncode, 0, run.stderr)
+                if error:
+                    status = coordination.public_status(root)
+                    self.assertEqual(status["pending_receipt"], error == "unknown")
+                    self.assertEqual(status["phase"], {"create": "stopped",
+                        "unknown": "creating"}.get(error, "blocked"))
+                    self.assertEqual(status["reason"], None if error == "unknown" else
+                                     "desktop_approval_unavailable")
+                    self.assertEqual(status["steps_done"], 0)
+                    return
                 self.assertEqual(json.loads(run.stdout)["phase"], "done")
                 self.assertEqual((root / "second.py").read_text(), "value=2\n")
             finally:

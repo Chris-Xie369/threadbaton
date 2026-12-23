@@ -225,7 +225,8 @@ def main():
                 if args.value == "resume" and (ready or args.checkpoint != status["checkpoint"]
                         or status["revoked"] or status["pending_receipt"]):
                     raise ValueError("Cannot resume / 任务不符或结果不明")
-                status.update(request=args.value, started=False, needs_native_coordinator=True)
+                status.update(request=args.value, started=False, needs_native_coordinator=True,
+                              native_approval="unverified", experimental=True)
             else:
                 # Stop remains available after a profile change or policy error.
                 status = (public_status(root) if args.value == "status" else control(
@@ -248,11 +249,10 @@ def main():
                       handoff_policy=policy, unattended=False,
                       scope="one_handoff" if single else "preference",
                       monitoring={"count": None, "percent": None, "reason": "no_verified_readings"})
-        if args.surface == "desktop":
-            run = public_status(root)
-            result["coordination"] = run
-            if run["monitoring"]:
-                result["monitoring"].update(count=run["count"], reason="window_usage_unknown")
+        run = public_status(root)
+        result["coordination"] = run
+        if args.surface == "desktop" and run["monitoring"]:
+            result["monitoring"].update(count=run["count"], reason="window_usage_unknown")
         if args.command in ("handoff", "prepare"):
             result.update(handoff(args, effective))
         if args.command == "review":

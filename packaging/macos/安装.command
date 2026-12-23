@@ -16,7 +16,7 @@ if [[ -e "$dest" || -L "$dest" ]]; then
 fi
 mkdir "$dest"
 mkdir "$dest/agents" "$dest/scripts"
-cp threadbaton/scripts/desktop.js threadbaton/scripts/coordinator.py threadbaton/scripts/handoff_files.py threadbaton/scripts/coordination.py threadbaton/scripts/desktop_observer.py threadbaton/scripts/commands.py threadbaton/scripts/store.py threadbaton/scripts/next_session.py "$dest/scripts/"
+cp threadbaton/scripts/cli_relay.py threadbaton/scripts/desktop.js threadbaton/scripts/coordinator.py threadbaton/scripts/handoff_files.py threadbaton/scripts/coordination.py threadbaton/scripts/desktop_observer.py threadbaton/scripts/commands.py threadbaton/scripts/store.py threadbaton/scripts/next_session.py "$dest/scripts/"
 cp threadbaton/agents/openai.yaml "$dest/agents/"
 cp threadbaton/SKILL.md "$dest/"
 echo "已安装到 $dest"

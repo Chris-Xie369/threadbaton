@@ -21,7 +21,7 @@ class PackageTests(unittest.TestCase):
         self.pkg = base / NAME
         build(base / "trial.zip")
         with ZipFile(base / "trial.zip") as z:
-            self.assertEqual(len(z.namelist()), 14)
+            self.assertEqual(len(z.namelist()), 15)
             self.assertEqual(z.read(NAME + "/LICENSE"), (ROOT / "LICENSE").read_bytes())
             for item in z.infolist():
                 self.assertTrue(item.filename.startswith(NAME + "/"))

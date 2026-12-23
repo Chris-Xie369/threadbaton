@@ -1,4 +1,4 @@
-"""Private per-checkout ledger for the foreground Desktop coordinator."""
+"""Private per-checkout ledger shared by the two foreground coordinators."""
 import hashlib
 import json
 import os
@@ -15,7 +15,7 @@ else:
     from desktop_observer import Blocked, identifier, observe, require
 
 MAX_GAP = 30
-PENDING = ("creating", "sending", "archiving", "applying")
+PENDING = ("creating", "sending", "archiving", "applying", "executing")
 TERMINAL = ("done", "stopped")
 FORMAT = 1
 
@@ -63,9 +63,9 @@ def read(db):
 def transaction(root):
     with closing(connect(root, True)) as db:
         db.execute("PRAGMA secure_delete=ON")
-        db.execute("BEGIN IMMEDIATE")
         db.execute("CREATE TABLE IF NOT EXISTS run "
                    "(slot INTEGER PRIMARY KEY CHECK(slot=1), data TEXT NOT NULL)")
+        db.execute("BEGIN IMMEDIATE")
         state = read(db)
         if state:
             require(state["root"] == str(root), "wrong_checkout")
@@ -80,7 +80,7 @@ def lookup(root):
     try:
         with closing(connect(root, False)) as db:
             state = read(db)
-            require(state and state["root"] == str(root), "wrong_checkout")
+            require(not state or state["root"] == str(root), "wrong_checkout")
             return state
     except FileNotFoundError:
         return {}
@@ -170,7 +170,8 @@ def public_status(root, now=None):
     watching = (not state["paused"] and state["phase"] in ("working", "identifying")
                 and age is not None and 0 <= age <= MAX_GAP)
     count = len(w["events"]) if w and w["polls"] else None
-    return dict(phase=state["phase"], monitoring=watching, count=count, percent=None,
+    return dict(phase=state["phase"], surface=state.get("surface", "desktop"),
+                monitoring=watching, count=count, percent=None,
                 checkpoint=state["run"][:12], revoked=state.get("revoked", False),
                 paused=state["paused"], reason=state["reason"],
                 steps_done=len(state["records"]), workers=len(state["workers"]),
