@@ -1,6 +1,6 @@
 # ThreadBaton
 
-[中文](README.md) · **English** · [Download for macOS](dist/ThreadBaton-0.4.0-macOS.zip) · [Issues](https://github.com/Chris-Xie369/threadbaton/issues) · [MIT](LICENSE)
+[中文](README.md) · **English** · [Download for macOS](dist/ThreadBaton-0.5.0-macOS.zip) · [Issues](https://github.com/Chris-Xie369/threadbaton/issues) · [MIT](LICENSE)
 
 ThreadBaton helps you move an unfinished coding task to a fresh Codex session. The new session checks the project first. You choose whether it waits, asks for confirmation, or continues immediately.
 
@@ -8,15 +8,50 @@ Suppose you fixed an export bug. Unit tests passed and integration tests are sti
 
 ## Your first handoff
 
-The current release is **0.4.0**. Start with a manual handoff in Codex Desktop on macOS. The installer uses Chinese labels. Chat commands support English and Chinese.
+The current release is **0.5.0**. Start with a manual handoff in Codex Desktop on macOS. The installer uses Chinese labels. Chat commands support English and Chinese.
 
-1. Extract the [project Skill](dist/ThreadBaton-0.4.0-macOS.zip), open **安装.command** (Install), and select the project root. It places five files under `.agents/skills/threadbaton/` in that project. Installation requires neither Python nor administrator privileges.
+1. Extract the [project Skill](dist/ThreadBaton-0.5.0-macOS.zip), open **安装.command** (Install), and select the project root. It places eleven files under `.agents/skills/threadbaton/` in that project. Installation requires neither Python nor administrator privileges.
 2. Open the same project in Codex and send `$threadbaton check`. Verify the project, interface, and effective mode. If Codex cannot find the Skill, try a new chat in that project.
 3. Send `$threadbaton prepare` in the original chat. Review the record and remove credentials and unrelated details.
 4. Open a blank chat in the same project and working directory. Paste the entire block, including the read-only review command on the first line (`$threadbaton review` or `$threadbaton 只读接手`).
 5. Review the response. Once the old session has stopped writing and background tasks are accounted for, say “Take over. Perform only the next step we reviewed and verify the result.”
 
 If macOS blocks the script, copy the extracted `threadbaton` folder into the project's `.agents/skills/` directory. Avoid overwriting an existing installation. To remove the Skill, open **卸载.command** (Uninstall) and select the same project. Modified files are preserved.
+
+## New in 0.5.0 · Foreground CLI relay
+
+Approve a list of steps and new files once. For example, A implements a fee rule, B adds totals, and C builds the command line. Each worker receives the latest requirements and earlier outputs. The coordinator waits for the worker to exit, verifies the checkout, checks the proposal and creates the approved files before starting the next step. It refuses to overwrite existing files.
+
+Install the Skill in a separate Git project with an initial commit. Use Python 3.9+ and a signed-in Codex CLI. Keep Desktop projects on their original interface. Save this example as a new `plan.json` file. It checks syntax and leaves generated code unexecuted.
+
+```json
+{
+  "goal": "Convert integer hours to minutes using the Python standard library.",
+  "switch": "milestone",
+  "check": "syntax",
+  "steps": [
+    {"task": "Write to_minutes(hours). Raise ValueError for negatives.", "files": ["minutes.py"]},
+    {"task": "Document the resulting function with two examples.", "files": ["minutes-guide.md"]}
+  ]
+}
+```
+
+Run these commands in the project root.
+
+```sh
+python3 -IB .agents/skills/threadbaton/scripts/commands.py mode automatic --surface cli
+python3 -IB .agents/skills/threadbaton/scripts/cli_relay.py preview plan.json
+```
+
+Review the root, plan and filenames. Replace `CODE` with the preview’s `confirm` value. Keep the terminal open. Each step calls the model.
+
+```sh
+python3 -IB .agents/skills/threadbaton/scripts/cli_relay.py run plan.json --confirm CODE
+```
+
+From the same directory in another terminal, use the same script with `status` to obtain a checkpoint. Use `pause --checkpoint ID`, `resume --checkpoint ID` or `stop --checkpoint ID`. Stopping revokes future actions. Check outstanding requests and files before any retry. Keep secrets out of the plan and generated files. [Three live CLI examples](docs/evidence/cli-07/README.md) · [Release checks](docs/evidence/release-0.5.0.md)
+
+**Desktop coordination is experimental.** The host [blocked chat creation](docs/evidence/rc-0.5.0-desktop.md) during acceptance. Use manual handoff when approval is unavailable. ThreadBaton never switches to CLI automatically or takes over an existing chat in the background based on a context percentage.
 
 ## Handoff modes
 

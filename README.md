@@ -1,6 +1,6 @@
 # ThreadBaton · 接棒
 
-**中文** · [English](README.en.md) · [下载 macOS 安装包](dist/ThreadBaton-0.4.0-macOS.zip) · [反馈与建议](https://github.com/Chris-Xie369/threadbaton/issues) · [MIT](LICENSE)
+**中文** · [English](README.en.md) · [下载 macOS 安装包](dist/ThreadBaton-0.5.0-macOS.zip) · [反馈与建议](https://github.com/Chris-Xie369/threadbaton/issues) · [MIT](LICENSE)
 
 ThreadBaton 帮你把没做完的编程任务交给一个全新的 Codex 会话。新会话先检查自己打开的项目，再根据你选择的模式决定何时动手。
 
@@ -8,15 +8,50 @@ ThreadBaton 帮你把没做完的编程任务交给一个全新的 Codex 会话�
 
 ## 第一次使用
 
-当前正式版为 **0.4.0**。推荐先在 macOS 的 Codex Desktop 中做一次手动交接。
+当前正式版为 **0.5.0**。推荐先在 macOS 的 Codex Desktop 中做一次手动交接。
 
-1. 下载并解压[项目级 Skill](dist/ThreadBaton-0.4.0-macOS.zip)，双击「安装.command」，选择目标项目根目录。安装器只在该项目的 `.agents/skills/threadbaton/` 下放置五个文件。无需 Python 或管理员权限。
+1. 下载并解压[项目级 Skill](dist/ThreadBaton-0.5.0-macOS.zip)，双击「安装.command」，选择目标项目根目录。安装器只在该项目的 `.agents/skills/threadbaton/` 下放置十一个文件。无需 Python 或管理员权限。
 2. 在 Codex 打开同一项目，发送 `$threadbaton 自检`。检查回复中的项目名、界面和实际模式。首次加载失败时，在该项目新开聊天再试。
 3. 在原会话发送 `$threadbaton 准备交接`。检查生成的记录，移除凭据和无关信息。
 4. 在同一项目的相同工作目录新开空白聊天，粘贴完整区块，包括第一行 `$threadbaton 只读接手`。
 5. 核对新会话的回复。确认旧会话已停写、后台任务受控后，可以说「允许接手，只执行刚核对的下一步并验证」。
 
 若 macOS 阻止脚本，可按[安装说明](packaging/macos/先读我.txt)手动复制 Skill。卸载时双击「卸载.command」并选择原项目。卸载器会保留你修改过的文件。
+
+## 0.5.0 新功能 · 终端分步接棒
+
+把任务拆成几步，先核对每一步允许新建的文件，再一次启动。比如 A 写计费规则，B 做汇总，C 做命令行。每棒都会收到最新要求和前面几棒的成果。协调程序等上一棒退出，核对项目、检查结果并写入新文件，才会启动下一棒。已有文件不会被覆盖。
+
+在有初始提交的独立 Git 项目安装 Skill，准备 Python 3.9+ 和已登录的 Codex CLI。先把下方内容保存为新的 `plan.json`。这个例子只检查语法，不执行生成的代码。
+
+```json
+{
+  "goal": "用 Python 标准库将整数小时换成分钟。",
+  "switch": "milestone",
+  "check": "syntax",
+  "steps": [
+    {"task": "写 to_minutes(hours)，负数报 ValueError。", "files": ["minutes.py"]},
+    {"task": "按已有实现写用法和两个例子。", "files": ["minutes-guide.md"]}
+  ]
+}
+```
+
+在这个项目的终端里执行下面两行。已绑定 Desktop 的项目请保留原设置，另选终端项目。
+
+```sh
+python3 -IB .agents/skills/threadbaton/scripts/commands.py mode automatic --surface cli
+python3 -IB .agents/skills/threadbaton/scripts/cli_relay.py preview plan.json
+```
+
+核对目录、计划和文件名后，用预览里的 `confirm` 值替换 `CODE` 再执行。每一步会调用一次模型，请保持终端打开。
+
+```sh
+python3 -IB .agents/skills/threadbaton/scripts/cli_relay.py run plan.json --confirm CODE
+```
+
+[暂停、恢复和停止](docs/MODES.md#前台分步接棒) · [三个真实终端样例](docs/evidence/cli-07/README.md) · [正式包验收](docs/evidence/release-0.5.0.md)
+
+**Desktop 协调仍为实验功能。** 本次[原生聊天创建受阻](docs/evidence/rc-0.5.0-desktop.md)。不能审批时保留手动交接。不会自动切到终端，也不会按窗口百分比在后台接管已有会话。
 
 ## 三种交接模式
 
@@ -67,7 +102,7 @@ ThreadBaton 帮你把没做完的编程任务交给一个全新的 Codex 会话�
 ## 能力与限制
 
 - [Desktop 三模式实测](docs/evidence/desktop-modes.md)覆盖临时文件的写入、读回和清理。[Codex CLI 验证](docs/evidence/CH-04.md)在隔离环境完成。暂不自动跨界面或跨助手接棒。
-- Skill 不常驻，不强制锁文件或关闭旧聊天。自动模式控制核对后的动作，安装后不会自行监控上下文或定时开聊天。
+- Skill 不常驻，不强制锁文件或关闭旧聊天。安装后不会自行监控上下文或定时开聊天。协调者只在本次批准的任务里工作。临时工作进程接收本次要求与前序新增文件，不要在其中包含凭据。
 - 助手仍使用宿主的模型服务。把真实记录保存在仓库外，避免在公开 Issue 中粘贴聊天、密钥、私人路径或会话编号。
 
 ## 开发与验证
