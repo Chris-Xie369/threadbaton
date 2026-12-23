@@ -1,4 +1,4 @@
 interface:
   display_name: "ThreadBaton（接棒）"
-  short_description: "为长任务整理本地交接记录，或在新会话只读核对后安全接手"
+  short_description: "在同一项目整理交接，或用前台协调会话分步交付新文件"
   default_prompt: "$threadbaton help"

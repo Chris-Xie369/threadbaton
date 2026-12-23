@@ -56,6 +56,23 @@ class PackageTests(unittest.TestCase):
         self.invoke("卸载", False)
         self.assertEqual(file.read_text(), "edited")
 
+    def test_uninstall_does_not_break_an_active_relay(self):
+        from threadbaton import coordination
+        from uuid import uuid4
+        self.invoke("安装")
+        root = self.root.resolve()
+        owner = str(uuid4())
+        with coordination.transaction(root) as state:
+            coordination.begin(state, root, str(uuid4()), owner, {}, 2)
+        try:
+            self.invoke("卸载", ok=False)
+            self.assertTrue((root / ".agents/skills/threadbaton/scripts/desktop.js").exists())
+            coordination.control(root, "stop", owner, state["run"][:12])
+            self.invoke("卸载")
+        finally:
+            if coordination.lookup(root)["owner"] == owner:
+                coordination.database(root).unlink()
+
     def test_symlink_refused(self):
         other = self.root / "other"
         other.mkdir()
