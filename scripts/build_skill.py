@@ -20,12 +20,15 @@ def build(dest):
             "threadbaton/scripts/store.py",
             "threadbaton/scripts/desktop_observer.py",
             "threadbaton/scripts/coordination.py",
+            "threadbaton/scripts/coordinator.py",
+            "threadbaton/scripts/handoff_files.py",
+            "threadbaton/scripts/desktop.js",
             "threadbaton/scripts/next_session.py",
             "threadbaton/agents/openai.yaml",
         ):
             folder = "skills" if name.startswith("threadbaton/") else "packaging/macos"
             src = ROOT / name if name == "LICENSE" else ROOT / folder / name
-            if name.startswith("threadbaton/scripts/") and Path(name).name != "commands.py":
+            if name.startswith("threadbaton/scripts/") and Path(name).name not in ("commands.py", "desktop.js"):
                 src = ROOT / "threadbaton" / Path(name).name
             if src.resolve() != src:
                 raise ValueError("unexpected link")

@@ -1,18 +1,18 @@
-ThreadBaton 接棒   0.5.0-preview.1   |   Codex 桌面端 · macOS
+ThreadBaton 接棒   0.5.0-preview.2   |   Codex 桌面端 · macOS
 ──────────────────────────────────────
 换个聊天，接着干。默认手动交接，也可选择辅助或自动模式。
 
 01   安装到一个项目
 
 解压后保留整个文件夹。双击「安装.command」，选择 Codex 正在开发的项目根目录。
-安装器只复制七个文件到该项目的 .agents/skills/threadbaton/。
+安装器只复制十个文件到该项目的 .agents/skills/threadbaton/。
 无需 Python、管理员权限或 API 密钥。已有同名目录会停止，不覆盖原文件。
 若 macOS 阻止脚本，请使用下方手动安装方式，不必更改系统安全设置。
 
 手动安装   在 Finder 项目目录按 Command + Shift + . 显示隐藏文件。
 创建 .agents 文件夹，里面创建 skills，把包里的整个 threadbaton 文件夹复制进去。
 已有同名文件夹请先核对，勿覆盖。最终应有 .agents/skills/threadbaton/SKILL.md。
-Git 项目中会出现五个新文件。本地试用时不要把它们一起提交。
+Git 项目中会出现十个新文件。本地试用时不要把它们一起提交。
 
 02   自检
 
@@ -71,10 +71,10 @@ $threadbaton 准备交接
 
 04   停用和卸载
 
-双击「卸载.command」并选同一项目。仅移除与包内版本一致的七个文件。
-手动卸载时只移除自己安装的七个文件。保留自己的记录和其他 Skill。
+双击「卸载.command」并选同一项目。仅移除与包内版本一致的十个文件。
+手动卸载时只移除自己安装的十个文件。保留自己的记录和其他 Skill。
 若想保留安装但不触发，在当前请求中明确说明“这次不要使用 ThreadBaton”。
 
-这是 ThreadBaton 0.5.0-preview.1 项目级 Skill。不会常驻或偷偷修改项目，只在用户明确要求时执行交接。
+这是 ThreadBaton 0.5.0-preview.2 项目级 Skill。不会常驻或偷偷修改项目，只在用户明确要求时执行交接。
 只读等待依靠助手遵循指令，不能强制锁住文件。助手仍使用 Codex 自身的模型服务。
 本安装包采用 MIT 许可证，详见随包 LICENSE。未上架插件市场。
