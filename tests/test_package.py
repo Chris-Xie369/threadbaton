@@ -21,7 +21,7 @@ class PackageTests(unittest.TestCase):
         self.pkg = base / NAME
         build(base / "trial.zip")
         with ZipFile(base / "trial.zip") as z:
-            self.assertEqual(len(z.namelist()), 9)
+            self.assertEqual(len(z.namelist()), 11)
             self.assertEqual(z.read(NAME + "/LICENSE"), (ROOT / "LICENSE").read_bytes())
             for item in z.infolist():
                 self.assertTrue(item.filename.startswith(NAME + "/"))
@@ -95,6 +95,19 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(state["after_review"], "wait")
         self.command("mode", "manual", ok=False)
         self.assertEqual(json.loads(self.command("status", surface="cli"))["configured_mode"], "automatic")
+
+    def test_native_flag_does_not_start_monitoring_or_prove_unattended_mode(self):
+        self.invoke("安装")
+        self.command("mode", "automatic")
+        for command in ("status", "check", "review"):
+            row = json.loads(self.command(command, "--native-available"))
+            self.assertEqual(row["configured_mode"], "automatic")
+            self.assertEqual(row["effective_mode"], "manual")
+            self.assertFalse(row["unattended"])
+            self.assertEqual(row["coordination"]["phase"], "off")
+        single = json.loads(self.command("handoff", "--native-available"))
+        self.assertEqual(single["scope"], "one_handoff")
+        self.assertFalse(single["coordination"]["monitoring"])
 
     def test_invalid_input_and_profile_preserved(self):
         self.invoke("安装")

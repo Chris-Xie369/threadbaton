@@ -29,7 +29,8 @@ class MvpTests(unittest.TestCase):
             with patch("threadbaton.mvp.codex_version", return_value=SUPPORTED):
                 state = status(folder)
                 allowed, reason = can_rehearse(folder)
-            self.assertEqual(state["effective_mode"], "automatic")
+            self.assertEqual(state["effective_mode"], "manual")
+            self.assertFalse(state["unattended"])
             self.assertEqual(state["availability"], "isolated_rehearsal")
             self.assertTrue(allowed)
             self.assertIsNone(reason)
@@ -49,7 +50,8 @@ class MvpTests(unittest.TestCase):
                 "threadbaton.codex_desktop.public_queue_available", return_value=True
             ):
                 state = status(folder, executable="missing-codex")
-            self.assertEqual(state["effective_mode"], "automatic")
+            self.assertEqual(state["effective_mode"], "manual")
+            self.assertFalse(state["unattended"])
             self.assertEqual(state["availability"], "app_server_isolated_rehearsal")
             self.assertTrue(state["desktop_capabilities"]["public_queue_available"])
             self.assertFalse(state["desktop_capabilities"]["public_queue_is_desktop_attach"])

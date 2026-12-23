@@ -13,13 +13,14 @@ HERE = Path(__file__).resolve().parent
 modules = HERE
 if not (HERE / "store.py").exists() and HERE.parents[2].name != ".agents":
     modules = HERE.parents[2] / "threadbaton"
-for filename in ("store.py", "next_session.py"):
+for filename in ("store.py", "next_session.py", "coordination.py", "desktop_observer.py"):
     path = modules / filename
     if not path.is_file() or path.resolve() != path:
         sys.exit(f"Missing or linked {filename}. Reinstall ThreadBaton / 请重新安装。")
 sys.path.insert(0, str(modules))
 from next_session import EFFORTS, RUN_MODES, ManualOptions, clean_settings, compare, preview
 from store import project_policy
+from coordination import public_status
 
 MODES = ("manual", "assisted", "automatic")
 ALIASES = {
@@ -207,12 +208,19 @@ def main():
             save(path, data)
             data = read(path, args.surface)
         mode = data["mode"]
-        fallback = mode == "automatic" and not args.native_available
+        single = args.command == "handoff" and args.native_available
+        fallback = mode == "automatic" and not single
         effective = "manual" if fallback else mode
         result = dict(agent=data["agent"], surface=args.surface, configured_mode=mode,
                       effective_mode=effective, reason="native_unverified" if fallback else None,
-                      handoff_policy=policy, monitoring={"count": None, "percent": None,
-                                                         "reason": "no_verified_readings"})
+                      handoff_policy=policy, unattended=False,
+                      scope="one_handoff" if single else "preference",
+                      monitoring={"count": None, "percent": None, "reason": "no_verified_readings"})
+        if args.surface == "desktop":
+            run = public_status(root)
+            result["coordination"] = run
+            if run["monitoring"]:
+                result["monitoring"].update(count=run["count"], reason="window_usage_unknown")
         if args.command in ("handoff", "prepare"):
             result.update(handoff(args, effective))
         if args.command == "review":

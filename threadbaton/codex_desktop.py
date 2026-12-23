@@ -188,8 +188,9 @@ def capability_report(bridge, executable="codex"):
         "turn_interrupt_reason": "independent_app_server_cannot_see_desktop_owned_private_thread",
         "remote_control": remote_control,
         "desktop_handshake": desktop_handshake,
-        "automatic_supported": enabled,
-        "missing": missing,
+        "automatic_supported": False,
+        "isolated_probe_available": enabled,
+        "missing": missing + ["live_session_control"],
         "safety": "isolated_lifecycle_probe_required",
     }
 

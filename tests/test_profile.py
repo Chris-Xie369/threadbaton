@@ -35,12 +35,12 @@ class ProfileTests(unittest.TestCase):
         self.assertEqual(result["mode"], "manual")
         self.assertEqual(result["reason"], "desktop_bridge_unavailable")
 
-    def test_automatic_desktop_can_enable_explicit_app_server_bridge(self):
+    def test_app_server_alone_does_not_enable_automatic_desktop(self):
         profile = Profile("codex", "desktop", "automatic", False, "app-server")
         with patch("threadbaton.codex_desktop.app_server_available", return_value=True):
             result = resolve_mode(profile)
-        self.assertEqual(result["mode"], "automatic")
-        self.assertIsNone(result["reason"])
+        self.assertEqual(result["mode"], "manual")
+        self.assertIn("live_session_control", result["missing"])
 
     def test_invalid_cross_surface_profile_is_rejected(self):
         with tempfile.TemporaryDirectory() as folder:

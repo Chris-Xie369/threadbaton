@@ -19,6 +19,8 @@ FILES = (
     "threadbaton/monitor.py",
     "threadbaton/store.py",
     "threadbaton/next_session.py",
+    "threadbaton/desktop_observer.py",
+    "threadbaton/coordination.py",
     "threadbaton/relay.py",
     "scripts/drill.py",
     "scripts/exercise.py",

@@ -1,20 +1,13 @@
 """User-facing checks for the first vertical Codex MVP."""
 
+from pathlib import Path
 import shutil
 import subprocess
 
 from .profile import load, resolve_mode
 from .window import SUPPORTED
 from .codex_desktop import capability_report
-
-
-CAPABILITY_PROOF = {
-    "retire_old": True,
-    "create_clean_read_only": True,
-    "review_read_only": True,
-    "grant_write": True,
-    "fence_old": True,
-}
+from .coordination import public_status
 
 
 def codex_version(executable="codex"):
@@ -31,14 +24,16 @@ def codex_version(executable="codex"):
 def status(root, executable="codex"):
     profile = load(root)
     version = codex_version(executable)
-    capabilities = CAPABILITY_PROOF if version == SUPPORTED else {}
-    result = resolve_mode(profile, capabilities, executable)
-    desktop_capabilities = capability_report(profile.desktop_bridge, executable)
-    available = (
-        "isolated_rehearsal"
-        if result["mode"] == "automatic" and version == SUPPORTED
-        else "manual_or_assisted"
-    )
+    # A matching binary identifies a rehearsal environment, never a live lease.
+    result = resolve_mode(profile, {}, executable)
+    desktop_capabilities = result.get("capabilities") or capability_report(
+        profile.desktop_bridge, executable)
+    available = "manual_or_assisted"
+    if profile.agent == "codex" and profile.mode == "automatic":
+        if profile.surface == "cli" and version == SUPPORTED:
+            available = "isolated_rehearsal"
+        if profile.surface == "desktop" and desktop_capabilities["isolated_probe_available"]:
+            available = "app_server_isolated_rehearsal"
     return {
         "agent": profile.agent,
         "surface": profile.surface,
@@ -47,11 +42,9 @@ def status(root, executable="codex"):
         "reason": result.get("reason"),
         "codex_version": version,
         "supported_version": SUPPORTED,
-        "availability": (
-            "app_server_isolated_rehearsal"
-            if result["mode"] == "automatic" and profile.surface == "desktop"
-            else available
-        ),
+        "availability": available,
+        "unattended": False,
+        "coordination": public_status(Path(root).resolve()) if profile.surface == "desktop" else None,
         "desktop_bridge": profile.desktop_bridge,
         "desktop_capabilities": desktop_capabilities,
     }
@@ -59,7 +52,7 @@ def status(root, executable="codex"):
 
 def can_rehearse(root, executable="codex"):
     state = status(root, executable)
-    if state["effective_mode"] != "automatic":
+    if state["configured_mode"] != "automatic":
         return False, state.get("reason") or "automatic_mode_not_selected"
     if state["availability"] != "isolated_rehearsal":
         return False, "unsupported_codex_cli"
