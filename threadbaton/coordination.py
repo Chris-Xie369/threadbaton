@@ -62,6 +62,7 @@ def read(db):
 @contextmanager
 def transaction(root):
     with closing(connect(root, True)) as db:
+        db.execute("PRAGMA secure_delete=ON")
         db.execute("BEGIN IMMEDIATE")
         db.execute("CREATE TABLE IF NOT EXISTS run "
                    "(slot INTEGER PRIMARY KEY CHECK(slot=1), data TEXT NOT NULL)")
@@ -102,6 +103,38 @@ def guard(state, run, seq, owner):
     require(state["phase"] not in TERMINAL, "already_finished")
 
 
+def finish(state, phase, reason=None):
+    """Drop the working brief and transient file proposals after settlement."""
+    state.update(phase=phase, reason=reason, paused=False)
+    for key in ("plan", "changes", "proposal", "ticket", "receipt_seq"):
+        state.pop(key, None)
+    for record in state["records"]:
+        record.pop("summary", None)
+
+
+def control(root, action, owner, checkpoint):
+    """Out-of-band user controls invalidate an outstanding adapter sequence."""
+    prior = lookup(root)
+    require(prior and owner == prior["owner"] and checkpoint == prior["run"][:12],
+            "wrong_checkpoint")
+    with transaction(root) as state:
+        require(state["run"] == prior["run"] and owner == state["owner"]
+                and state["phase"] not in TERMINAL, "already_finished")
+        if action == "close":
+            # Explicitly acknowledged manual reconciliation only. This never
+            # retries an operation, discards worktree changes or contacts a host.
+            require(state.get("revoked") and state["paused"], "stop_before_close")
+            finish(state, "stopped", "manually_reconciled")
+        elif action == "stop":
+            state.update(paused=True, revoked=True, reason="revoked")
+            if state["phase"] in ("ready", "retired"):
+                finish(state, "stopped", "revoked")
+        else:
+            require(action == "pause" and not state.get("revoked"), "cannot_pause")
+            state.update(paused=True, reason="user_pause")
+    return public_status(root)
+
+
 def register(state, thread, now=None):
     require(state["phase"] == "creating", "unexpected_creation")
     require(identifier(thread) != state["owner"] and all(
@@ -138,8 +171,10 @@ def public_status(root, now=None):
                 and age is not None and 0 <= age <= MAX_GAP)
     count = len(w["events"]) if w and w["polls"] else None
     return dict(phase=state["phase"], monitoring=watching, count=count, percent=None,
+                checkpoint=state["run"][:12], revoked=state.get("revoked", False),
                 paused=state["paused"], reason=state["reason"],
                 steps_done=len(state["records"]), workers=len(state["workers"]),
+                steps_total=state.get("total"), trigger=state.get("trigger"),
                 last_sample_seconds=None if age is None else round(age, 1),
                 pending_receipt=state["phase"] in PENDING,
                 draft_due=count is not None and count >= state["limit"])

@@ -20,7 +20,7 @@ for filename in ("store.py", "next_session.py", "coordination.py", "desktop_obse
 sys.path.insert(0, str(modules))
 from next_session import EFFORTS, RUN_MODES, ManualOptions, clean_settings, compare, preview
 from store import project_policy
-from coordination import public_status
+from coordination import control, public_status
 
 MODES = ("manual", "assisted", "automatic")
 ALIASES = {
@@ -28,8 +28,13 @@ ALIASES = {
     "设置模式": ("mode",), "交接": ("handoff",), "准备交接": ("prepare",),
     "只读接手": ("review",), "查看策略": ("policy",), "设置策略": ("policy", "set"),
     "重置策略": ("policy", "reset"), "恢复默认策略": ("policy", "reset"),
+    "协调接棒": ("relay", "start"), "恢复接棒": ("relay", "resume"),
+    "协调状态": ("relay", "status"), "暂停接棒": ("relay", "pause"),
+    "停止接棒": ("relay", "stop"),
 }
 HELP = """$threadbaton help | check | status | review
+$threadbaton relay start | status | pause | resume | stop  (Desktop foreground / 前台协调)
+协调接棒 / 协调状态 / 暂停接棒 / 恢复接棒 / 停止接棒
 $threadbaton mode manual (wait) | mode assisted (ask) | mode automatic (continue after checks)
 $threadbaton policy
 $threadbaton policy set --limit 3        (positive integer / 正整数)
@@ -81,6 +86,7 @@ class Parser(argparse.ArgumentParser):
         example = {
             "policy": "policy set --limit 3 --threshold 80  (limit >= 1, 0 < threshold <= 100)",
             "mode": "mode manual | mode assisted | mode automatic",
+            "relay": "relay status | relay pause --checkpoint ID | relay stop --checkpoint ID",
             "prepare": "prepare --effort high --run-mode read-only",
             "handoff": "handoff manual --effort high --run-mode read-only",
         }.get(command, command if command in ("check", "status", "review") else "help")
@@ -97,11 +103,13 @@ class Once(argparse.Action):
 def parse(argv):
     parser = Parser(allow_abbrev=False, add_help=False)
     parser.add_argument("command", choices=("help", "check", "status", "mode", "policy",
-                                            "handoff", "prepare", "review"))
+                                            "handoff", "prepare", "review", "relay"))
     parser.add_argument("value", nargs="?")
     parser.add_argument("--expected", action=Once)
     parser.add_argument("--surface", choices=("desktop", "cli"), action=Once)
     parser.add_argument("--native-available", action="store_true")
+    parser.add_argument("--checkpoint", action=Once)
+    parser.add_argument("--reconciled", action="store_true")
     parser.add_argument("--limit", "--压缩轮次", type=int, action=Once)
     parser.add_argument("--threshold", "--上下文阈值", type=float, action=Once)
     parser.add_argument("--model", "--模型", action=Once)
@@ -115,11 +123,17 @@ def parse(argv):
     parser.command = argv[0] if argv else None
     args = parser.parse_args(argv)
     values = {"mode": MODES, "policy": (None, "show", "set", "reset"),
-              "handoff": (None, "manual")}
+              "handoff": (None, "manual"),
+              "relay": ("start", "status", "pause", "resume", "stop", "close")}
     if args.value not in values.get(args.command, (None,)):
         parser.error(f"Invalid {args.command} argument / 请检查参数")
     if args.expected is not None and args.command != "review":
         parser.error("--expected requires review")
+    change = args.command == "relay" and args.value not in ("start", "status")
+    if (args.checkpoint is not None) != change or args.reconciled != (args.value == "close"):
+        parser.error("Check relay arguments")
+    if args.command == "relay" and args.surface != "desktop":
+        parser.error("Relay requires Desktop")
     if args.command != "policy" and (args.limit is not None or args.threshold is not None):
         parser.error("Use policy set / 请使用设置策略")
     if args.command not in ("handoff", "prepare") and any(
@@ -200,6 +214,24 @@ def main():
     root = Path.cwd()
     path = root / ".threadbaton.json"
     try:
+        if args.command == "relay":
+            if args.value in ("start", "resume"):
+                status = public_status(root)
+                if read(path, args.surface)["mode"] != "automatic":
+                    raise ValueError("Select mode automatic / 请先设置自动模式")
+                ready = status["phase"] in ("done", "stopped", "off")
+                if args.value == "start" and not ready:
+                    raise ValueError("Review the current relay / 请先核对现有任务")
+                if args.value == "resume" and (ready or args.checkpoint != status["checkpoint"]
+                        or status["revoked"] or status["pending_receipt"]):
+                    raise ValueError("Cannot resume / 任务不符或结果不明")
+                status.update(request=args.value, started=False, needs_native_coordinator=True)
+            else:
+                # Stop remains available after a profile change or policy error.
+                status = (public_status(root) if args.value == "status" else control(
+                    root, args.value, os.environ.get("CODEX_THREAD_ID"), args.checkpoint))
+            print(json.dumps(status))
+            return
         data = read(path, args.surface)
         action = args.value if args.command == "policy" else None
         policy = project_policy(root, action or "show", args.limit, args.threshold)

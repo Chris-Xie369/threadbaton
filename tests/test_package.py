@@ -109,6 +109,20 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(single["scope"], "one_handoff")
         self.assertFalse(single["coordination"]["monitoring"])
 
+    def test_relay_preflight_is_read_only_and_desktop_only(self):
+        self.invoke("安装")
+        self.command("relay", "start", ok=False)
+        self.command("relay", "status", surface="cli", ok=False)
+        self.assertEqual(json.loads(self.command("协调状态"))["phase"], "off")
+        self.command("mode", "automatic")
+        self.assertFalse(json.loads(self.command("协调接棒"))["started"])
+        self.assertEqual(json.loads(self.command("relay", "status"))["phase"], "off")
+        self.command("relay", "pause", ok=False)
+        self.command("relay", "resume", "--checkpoint", "bad", ok=False)
+        self.command("relay", "close", "--checkpoint", "bad", ok=False)
+        self.command("relay", "stop", "--checkpoint", "bad", ok=False)
+        self.assertFalse(self.home.exists())
+
     def test_invalid_input_and_profile_preserved(self):
         self.invoke("安装")
         path = self.root / ".threadbaton.json"

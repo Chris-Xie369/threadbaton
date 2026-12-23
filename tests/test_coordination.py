@@ -8,7 +8,7 @@ from unittest.mock import patch
 from uuid import uuid4
 
 from threadbaton import coordination as c
-from threadbaton.desktop_observer import Blocked, identity, inspect_log, observe
+from threadbaton.desktop_observer import Blocked, follow_turn, identity, inspect_log, observe
 
 
 def uid():
@@ -161,3 +161,31 @@ class CoordinationTests(unittest.TestCase):
                     rows[:3] + [("compacted", dict(compact, window_number=2))] + rows[4:]):
             with self.assertRaises(Blocked):
                 check(bad)
+
+    def test_reader_handles_incomplete_tail_and_exits_on_bound_turn(self):
+        log = self.root / "worker.jsonl"
+        self.w["turns"] = [self.turn]
+        records = [
+            ("session_meta", dict(id=self.thread, cwd=str(self.root))),
+            ("event_msg", dict(type="task_started", turn_id=self.turn)),
+            ("compacted", dict(window_number=1)),
+            ("event_msg", dict(type="task_complete", turn_id=self.turn)),
+        ]
+        data = "".join(json.dumps(dict(type=t, payload=p)) + "\n" for t, p in records)
+        log.write_text(data[:-6])
+
+        def finish(_):
+            with log.open("a") as f:
+                f.write(data[-6:])
+
+        with patch("threadbaton.desktop_observer.log_path", return_value=log), patch(
+                "threadbaton.desktop_observer.time.sleep", side_effect=finish):
+            result = follow_turn(self.w, lambda: True)
+            self.assertEqual((result["polls"], result["count"]), (2, 1))
+            with self.assertRaisesRegex(Blocked, "watch_finished"):
+                follow_turn(self.w, lambda: False)
+            with self.assertRaisesRegex(Blocked, "watch_timeout"):
+                follow_turn(self.w, lambda: True, timeout=0)
+            self.w["turns"] = [uid()]
+            with self.assertRaisesRegex(Blocked, "turn_mismatch"):
+                follow_turn(self.w, lambda: True)

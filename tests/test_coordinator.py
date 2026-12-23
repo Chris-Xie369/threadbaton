@@ -240,6 +240,169 @@ class CoordinatorTests(unittest.TestCase):
         with self.assertRaises(Blocked):
             self.begin()
 
+    def checkpoint(self):
+        return coordination.public_status(self.root)["checkpoint"]
+
+    def control(self, action):
+        return coordination.control(self.root, action, self.owner, self.checkpoint())
+
+    def resume(self):
+        return self.step("resume", checkpoint=self.checkpoint(), project=self.project,
+                         authorized=True)
+
+    def test_pause_and_resume_same_worker_without_retransmission(self):
+        self.begin()
+        self.identify()
+        self.propose({"one.py": "one=1"})
+        self.control("pause")
+        with self.assertRaises(Blocked):
+            self.step("intent")
+        self.assertEqual(self.resume()["phase"], "working")
+        for _ in range(2):
+            self.step("sample", sample=self.sample)
+        self.assertEqual(self.result["phase"], "proposed")
+        self.assertEqual(self.result["workers"], [self.thread])
+        self.retire()
+        self.step("apply")
+        self.assertEqual((self.root / "one.py").read_text(), "one=1")
+
+    def test_pause_rechecks_identity_and_revocation_is_permanent(self):
+        self.begin()
+        self.identify()
+        self.control("pause")
+        self.assertEqual(self.resume()["phase"], "identifying")
+        self.control("stop")
+        with self.assertRaisesRegex(Blocked, "revoked"):
+            self.resume()
+        self.assertEqual(self.control("close")["phase"], "stopped")
+        with self.assertRaises(Blocked):
+            self.resume()
+
+    def test_pause_during_creation_preserves_single_late_receipt(self):
+        self.begin()
+        self.step("intent")
+        self.control("pause")
+        with self.assertRaisesRegex(Blocked, "unknown_outcome"):
+            self.resume()
+        thread = uid()
+        request = dict(action="receipt", thread=thread, run=self.result["run"], seq=self.result["seq"])
+        result = coordinator.execute(self.root, request, self.owner)
+        self.assertTrue(result["paused"])
+        with self.assertRaises(Blocked):
+            coordinator.execute(self.root, request, self.owner)
+        self.assertEqual(self.resume()["workers"], [thread])
+
+    def test_stop_during_test_aborts_write(self):
+        self.plan["check"] = "unittest"
+        self.begin()
+        self.identify()
+        self.propose({"one.py": "v=1"})
+        self.retire()
+
+        def stop(*args):
+            self.control("stop")
+            return 1
+
+        with patch.object(handoff_files, "run_tests", side_effect=stop):
+            with self.assertRaises(Blocked):
+                self.step("apply")
+        self.assertFalse((self.root / "one.py").exists())
+        with self.assertRaises(Blocked):
+            self.resume()
+
+    def test_pause_before_apply_no_restart_when_checkout_changed(self):
+        self.begin()
+        self.identify()
+        self.propose({"one.py": "v=1"})
+        self.retire()
+        self.control("pause")
+        (self.root / "other").write_text("new")
+        with self.assertRaisesRegex(Blocked, "checkout_changed"):
+            self.resume()
+        self.assertFalse((self.root / "one.py").exists())
+
+    def test_stopped_ready_session_rejects_old_request_after_new_start(self):
+        first = self.begin()
+        self.assertEqual(self.control("stop")["phase"], "stopped")
+        self.begin()
+        with self.assertRaises(Blocked):
+            coordinator.execute(self.root, dict(action="intent", run=first["run"],
+                                               seq=first["seq"]), self.owner)
+
+    def test_lost_send_or_archive_receipt_not_reissued(self):
+        self.begin()
+        self.identify()
+        self.step("intent")
+        self.control("pause")
+        with self.assertRaisesRegex(Blocked, "unknown_outcome"):
+            self.resume()
+        self.step("receipt", thread=self.thread, turn=uid())
+        self.assertTrue(self.result["paused"])
+        self.assertEqual(self.resume()["phase"], "working")
+        self.control("stop")
+        self.control("close")
+        self.begin()
+        self.identify()
+        self.propose({"one.py": "one=1"})
+        self.step("intent")
+        self.control("pause")
+        with self.assertRaisesRegex(Blocked, "unknown_outcome"):
+            self.resume()
+        self.assertFalse((self.root / "one.py").exists())
+
+    def test_wrong_checkpoint_owner_or_project_cannot_continue(self):
+        self.begin()
+        checkpoint = self.checkpoint()
+        for owner, token in ((uid(), checkpoint), (self.owner, "unrelated")):
+            with self.assertRaises(Blocked):
+                coordination.control(self.root, "stop", owner, token)
+        self.control("pause")
+        for change in (dict(checkpoint="other"), dict(project=uid()), dict(authorized=False)):
+            args = dict(checkpoint=checkpoint, project=self.project, authorized=True)
+            with self.assertRaises(Blocked):
+                self.step("resume", **dict(args, **change))
+
+    def test_uncertain_application_cannot_replay(self):
+        self.begin()
+        self.identify()
+        self.propose({"one.py": "x=1"})
+        self.retire()
+        with patch.object(handoff_files, "write_new", side_effect=OSError):
+            with self.assertRaises(OSError):
+                self.step("apply")
+        self.control("pause")
+        with self.assertRaisesRegex(Blocked, "unknown_outcome"):
+            self.resume()
+
+    def test_inactive_known_checkpoint_can_be_rechecked(self):
+        self.begin()
+        self.identify()
+        with self.assertRaisesRegex(Blocked, "already_running"):
+            self.resume()
+        with patch("threadbaton.coordinator.time.time", return_value=coordination.lookup(
+                self.root)["updated"] + 31):
+            self.assertEqual(self.resume()["phase"], "identifying")
+
+    def test_no_task_data_retained_after_completion(self):
+        self.plan["steps"] = self.plan["steps"][:1]
+        self.begin()
+        self.identify()
+        self.propose({"one.py": "v=1"})
+        self.retire()
+        self.assertEqual(self.step("apply")["phase"], "done")
+        state = coordination.lookup(self.root)
+        for field in ("plan", "changes", "proposal", "ticket"):
+            self.assertNotIn(field, state)
+        self.assertNotIn("summary", state["records"][0])
+
+    def test_compaction_disagreement_cannot_advance(self):
+        self.begin()
+        self.identify()
+        self.sample["timing"] = dict(count=1, max_gap=1)
+        with self.assertRaisesRegex(Blocked, "watch_disagreement"):
+            self.propose({"one.py": "x=1"})
+
+
     def test_mode_change_rechecked_before_sending(self):
         self.begin()
         self.identify()

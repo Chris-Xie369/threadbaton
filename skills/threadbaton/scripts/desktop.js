@@ -16,13 +16,16 @@
   }
 
   let state;
-  async function local(action, params = {}) {
+  function requestCommand(action, params = {}) {
     const guard = state ? {run: state.run, seq: state.seq} : {};
     const request = JSON.stringify({action, ...guard, ...params});
     check(!/[\r\n]/.test(request), "invalid_input");
     // Keep data out of shell syntax. Never convert response text to code.
-    const cmd = "python3 -IB .agents/skills/threadbaton/scripts/coordinator.py " +
+    return "python3 -IB .agents/skills/threadbaton/scripts/coordinator.py " +
       "<<'THREADBATON_DATA'\n" + request + "\nTHREADBATON_DATA";
+  }
+  async function local(action, params = {}) {
+    const cmd = requestCommand(action, params);
     let proc = await host.exec_command({cmd, workdir: root, yield_time_ms: 30000,
                                         max_output_tokens: 45000});
     if (proc.session_id) {
@@ -37,7 +40,8 @@
     if (changed || state.paused) report({
       phase: state.phase, step: state.steps_done, workers: state.workers.length,
       count: state.count, paused: state.paused, reason: state.reason,
-      tests: state.result?.tests, files: Object.keys(state.result?.outputs || {})
+      tests: state.result?.tests, files: Object.keys(state.result?.outputs || {}),
+      timing: state.result?.timing, max_gap: state.result?.max_gap
     });
   }
 
@@ -134,6 +138,11 @@
   async function watch() {
     const worker = state.workers.at(-1);
     const count = state.phase === "identifying" ? 1 : 2;
+    let follower, timing;
+    if (count === 2) {
+      follower = await host.exec_command({cmd: requestCommand("follow"), workdir: root,
+                                          yield_time_ms: 250, max_output_tokens: 1000});
+    }
     let idle = null;
     const started = Date.now();
     while (Date.now() - started < 900000) {
@@ -148,8 +157,18 @@
       const detail = ended && idle === top.id;
       const full = detail ? await read(worker, true) : data;
       check(full.turns[0]?.id === top.id, "turn_changed");
-      if (detail) await membership();
-      await local("sample", {sample: sampleOf(full, detail)});
+      if (detail) {
+        await membership();
+        if (follower && !timing) {
+          if (follower.session_id) {
+            follower = await host.write_stdin({session_id: follower.session_id, chars: "",
+                                               yield_time_ms: 10000, max_output_tokens: 1000});
+          }
+          check(follower.exit_code === 0, "passive_observer_incomplete");
+          timing = JSON.parse(follower.output);
+        }
+      }
+      await local("sample", {sample: {...sampleOf(full, detail), timing}});
       if (state.paused || !["identifying", "working"].includes(state.phase)) return;
       idle = ended ? top.id : null;
       await wait(ended ? 350 : 2000);
@@ -188,7 +207,12 @@
   }
 
   const projectId = await project();
-  await local("start", {authorized, plan, settings, project: projectId});
+  if (options.resume !== undefined) {
+    check(!plan && !settings && /^[a-f0-9]{12}$/.test(options.resume), "invalid_resume");
+    await local("resume", {authorized, checkpoint: options.resume, project: projectId});
+  } else {
+    await local("start", {authorized, plan, settings, project: projectId});
+  }
   while (!state.paused && !["done", "stopped"].includes(state.phase)) {
     if (["ready", "identified", "proposed"].includes(state.phase)) {
       await issue();

@@ -15,7 +15,7 @@ import time
 if __package__:
     from . import coordination as ledger
     from . import handoff_files as files
-    from .desktop_observer import Blocked, identifier, identity, read_log, require
+    from .desktop_observer import Blocked, follow_turn, identifier, identity, read_log, require
     from .next_session import clean_settings
     from .store import project_policy
 else:
@@ -27,7 +27,7 @@ else:
     sys.path.insert(0, str(here))
     import coordination as ledger
     import handoff_files as files
-    from desktop_observer import Blocked, identifier, identity, read_log, require
+    from desktop_observer import Blocked, follow_turn, identifier, identity, read_log, require
     from next_session import clean_settings
     from store import project_policy
 
@@ -63,6 +63,7 @@ def start(s, root, owner, q):
     plan_hash = files.validate_plan(root, plan, baseline)
     ledger.begin(s, root, q["project"], owner, settings, limit)
     s.update(plan=plan, plan_hash=plan_hash, policy=policy, snapshot=files.fingerprint(baseline),
+             total=len(plan["steps"]), trigger=plan["switch"],
              head=baseline["head"], revision=1, changes=[], started=time.time())
     return reply(s)
 
@@ -120,6 +121,7 @@ def intent(s, root):
     """Reserve the operation before returning its one-use payload to the host."""
     verify_checkout(s, root)
     verify_previous(s)
+    s["receipt_seq"] = s["seq"] + 1
     if s["phase"] == "ready":
         require(len(s["workers"]) == len(s["records"]) < len(s["plan"]["steps"])
                 and all(w["archived"] for w in s["workers"]), "unfinished_worker")
@@ -130,7 +132,7 @@ def intent(s, root):
         s.update(ticket=secrets.token_hex(12), phase="creating")
         return reply(s, prompt=identity_prompt(s), settings=s["settings"])
     w = s["workers"][-1]
-    require(time.time() - w["sampled"] <= ledger.MAX_GAP, "stale_worker")
+    require(0 <= time.time() - w["sampled"] <= ledger.MAX_GAP, "stale_worker")
     if s["phase"] == "identified":
         read_log(w)
         s["phase"] = "sending"
@@ -142,6 +144,7 @@ def intent(s, root):
 
 
 def receipt(s, q):
+    require(s.pop("receipt_seq", None) == q["seq"], "unbound_receipt")
     phase = s["phase"]
     thread = identifier(q["thread"])
     if phase == "creating":
@@ -177,6 +180,11 @@ def check_turn(s, root, sample):
         s["phase"] = "identified"
     else:
         names = s["plan"]["steps"][len(s["records"])]["files"]
+        timing = sample.get("timing")
+        if timing is not None:
+            require(timing["count"] == len(w["events"]) and timing["max_gap"] <= ledger.MAX_GAP,
+                    "watch_disagreement")
+            w["timing"] = {k: timing[k] for k in ("polls", "max_gap", "count", "lag_seconds")}
         s["proposal"] = files.proposal(sample["answer"], s["ticket"], names)
         s["phase"] = "proposed"
 
@@ -235,14 +243,34 @@ def apply_files(root, q, owner):
         state["records"].append(dict(revision=state["revision"], outputs=outputs,
                                      summary=state.pop("proposal")["summary"], tests=tests,
                                      compactions=len(w["events"]), polls=w["polls"],
+                                     timing=w.get("timing"),
                                      max_gap=round(w["max_gap"], 2)))
         if len(state["records"]) == len(state["plan"]["steps"]):
-            state["phase"] = "done"
+            ledger.finish(state, "done")
         elif state["plan"]["switch"] == "compaction" and len(w["events"]) < state["limit"]:
-            state.update(phase="stopped", reason="compaction_not_observed")
+            ledger.finish(state, "stopped", "compaction_not_observed")
         else:
             state["phase"] = "ready"
         return reply(state, result=state["records"][-1])
+
+
+def resume(s, root, q, owner):
+    require(s and s["owner"] == owner and s["project"] == q["project"]
+            and s["run"][:12] == q["checkpoint"] and q["authorized"] is True,
+            "wrong_checkpoint")
+    require(s["phase"] not in ledger.TERMINAL and not s.get("revoked"), "revoked")
+    require(s["phase"] not in ledger.PENDING, "unknown_outcome_do_not_retry")
+    require(s["paused"] or time.time() - s["updated"] > ledger.MAX_GAP, "already_running")
+    verify_checkout(s, root)
+    verify_previous(s)
+    if s["phase"] in ("identifying", "identified", "working", "proposed"):
+        # Read the same turn and the complete event prefix again. Never re-send.
+        w = s["workers"][-1]
+        w.update(idle=None, sampled=time.time())
+        s.pop("proposal", None)
+        s["phase"] = "identifying" if len(w["turns"]) == 1 else "working"
+    s.update(paused=False, reason=None)
+    return reply(s)
 
 
 def execute(root, q, owner):
@@ -250,11 +278,33 @@ def execute(root, q, owner):
     action = q["action"]
     if action == "status":
         return ledger.public_status(root)
+    if action == "follow":
+        s = ledger.lookup(root)
+        ledger.guard(s, q["run"], q["seq"], owner)
+        require(s["phase"] == "working" and not s["paused"], "not_working")
+        worker = s["workers"][-1]
+
+        def current():
+            latest = ledger.lookup(root)
+            return (latest.get("run") == s["run"] and latest["phase"] == "working"
+                    and not latest["paused"] and latest["workers"][-1]["id"] == worker["id"]
+                    and time.time() - latest["updated"] <= 150)
+
+        return follow_turn(worker, current)
+    if action in ("pause", "stop", "close"):
+        return ledger.control(root, action, owner, q["checkpoint"])
     if action == "apply":
         return apply_files(root, q, owner)
     with ledger.transaction(root) as s:
         if action == "start":
             return start(s, root, owner, q)
+        if action == "resume":
+            return resume(s, root, q, owner)
+        if action == "receipt" and s.get("paused"):
+            # A pause can race with an already submitted native call. Bind its
+            # receipt once without allowing the following action to run.
+            require(s["run"] == q["run"] and s["owner"] == owner, "foreign_receipt")
+            return receipt(s, q)
         ledger.guard(s, q["run"], q["seq"], owner)
         require(not s["paused"], "paused")
         return advance(s, root, q)

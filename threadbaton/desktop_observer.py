@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import re
 import time
+from datetime import datetime
 
 
 class Blocked(ValueError):
@@ -91,6 +92,65 @@ def read_log(worker, archived=False):
     path = log_path(worker["id"], archived)
     with path.open(encoding="utf-8") as stream:
         return inspect_log(stream, worker)
+
+
+def follow_turn(worker, is_current, timeout=900):
+    """Independent bounded read of the bound worker's local event stream.
+
+    Passive diagnostics only. The native item IDs and the complete window chain
+    still have to agree at settlement, including on recovery.
+    """
+    deadline = time.monotonic() + timeout
+    path = log_path(worker["id"])
+    active = None
+    turns = []
+    delays = {}
+    polls = 0
+    last, gap = time.monotonic(), 0
+    with path.open("rb") as stream:
+        original = os.fstat(stream.fileno())
+        while time.monotonic() < deadline:
+            require(is_current(), "watch_finished")
+            now = time.monotonic()
+            gap, last = max(gap, now - last), now
+            st = path.stat()
+            require(os.path.samestat(original, st) and st.st_size >= stream.tell(), "log_rotated")
+            polls += 1
+            while True:
+                start = stream.tell()
+                line = stream.readline()
+                if not line.endswith(b"\n"):
+                    stream.seek(start)
+                    break
+                row = json.loads(line)
+                kind, p = row["type"], row["payload"]
+                if start == 0:
+                    require(kind == "session_meta" and p["id"] == worker["id"]
+                            and p["cwd"] == worker["root"], "wrong_worker")
+                elif kind == "event_msg":
+                    event = p["type"]
+                    if event == "task_started":
+                        active = p["turn_id"]
+                        turns.append(active)
+                        require(turns == worker["turns"][:len(turns)], "turn_mismatch")
+                    if event == "turn_aborted":
+                        raise Blocked("worker_aborted")
+                    if event == "task_complete":
+                        require(active and p["turn_id"] == active, "bad_completion")
+                        if turns == worker["turns"]:
+                            return dict(polls=polls, max_gap=round(gap, 2),
+                                        count=len(delays), lag_seconds=list(delays.values()))
+                        active = None
+                elif kind == "compacted":
+                    stamp = row.get("timestamp")
+                    lag = None
+                    if stamp:
+                        at = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+                        if at.tzinfo is not None:
+                            lag = round(time.time() - at.timestamp(), 2)
+                    delays.setdefault(p["window_number"], lag)
+            time.sleep(0.75)
+    raise Blocked("watch_timeout")
 
 
 def inspect_log(lines, worker):

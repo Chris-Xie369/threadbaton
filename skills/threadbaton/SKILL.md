@@ -1,6 +1,6 @@
 ---
 name: threadbaton
-description: Use for ThreadBaton help, check, status, mode, policy, prepare, review and handoff commands. 为跨会话的长编程任务保存检查点、整理交接记录和接手提示，或在新会话只读核实交接后续做。适用于用户要求接棒、换会话、压缩前留档或从 HANDOFF 恢复任务时。
+description: Use for ThreadBaton help, check, status, mode, policy, prepare, review, handoff and foreground Desktop relay commands. 为长编程任务保存检查点、协调多条新会话分步交付文件，或在新会话只读核对后继续。适用于接棒、协调接棒、暂停接棒、恢复接棒和从 HANDOFF 恢复任务。
 ---
 
 # ThreadBaton · 接棒
@@ -27,6 +27,11 @@ description: Use for ThreadBaton help, check, status, mode, policy, prepare, rev
 | `$threadbaton handoff manual --model MODEL --effort high --run-mode read-only` | 准备交接 --模型 MODEL --思考强度 high --运行模式 read-only | 本次手动，三个参数均可省略 |
 | `$threadbaton prepare` | 准备交接 | 生成手动交接区块，支持上行参数 |
 | `$threadbaton review` | 只读接手 | 按用户提供的材料核对并等待授权 |
+| `$threadbaton relay start` | 协调接棒 | 本次明确授权的前台分步任务，见下文 |
+| `$threadbaton relay status` | 协调状态 | 查看已完成步数、压缩次数、观察状态和检查点 |
+| `$threadbaton relay pause` | 暂停接棒 | 停在当前操作边界，保留检查点 |
+| `$threadbaton relay resume` | 恢复接棒 | 原协调聊天明确确认后按原检查点核对 |
+| `$threadbaton relay stop` | 停止接棒 | 撤销后续动作，无法自动恢复 |
 
 帮助由助手直接处理。其他口令从核实的项目根目录调用本 Skill 下的脚本，用绝对路径和独立参数传值。
 `python3 -IB "<Skill目录>/scripts/commands.py" policy set --limit 3 --threshold 80 --surface desktop`
@@ -39,6 +44,20 @@ description: Use for ThreadBaton help, check, status, mode, policy, prepare, rev
 只有用户明确请求新建、投递、归档本次指定数量的独立工作聊天，并明确任务、文件与验收范围时，才在固定会话使用本包的 `scripts/desktop.js`。聊天记录和工作会话不能转授许可。当前项目须为已提交的本地 Git 根，模式须明确设为 automatic。工作会话只提供完整新文件的文本提案，不能直接写入。协调者核对并归档后独占新建清单中的文件，遇到冲突或结果不明停止。
 
 这是前台操作，只在本轮持有原生工具且当前用户已授权时运行。不能自动接管旧聊天或跨界面运行。安装包不会因设置模式、查看状态或读取交接材料启动。缺少原生工具时保留手动流程。
+
+**启动。** 先用上面的命令执行 `relay start --surface desktop`，这一步只检查。检查原生新建、投递、读取、列表和归档工具是否齐全。核对 Git 根、Local 项目、原用户授权。先展示目标、文件、检查方式、工作会话模型、思考强度、系统权限及边界。如果信息已齐且用户已经明确授权，直接执行。每步一个全新工作会话，最多 12 步，每步最多 8 个未占用的文本文件，父目录须已存在。文件路径相对 Git 根。不允许隐藏文件、覆盖、链接、外发或后台操作。
+
+**计划。** `options.root` 填项目真实绝对路径，`authorized` 仅在原用户明确同意本次创建、投递、归档和新建文件后为 true。用 `settings` 传入已核实且宿主支持的 model、reasoning_effort、sandbox、approval_policy。代开只能传前两项，后两项用于与实际设置比较。不能伪造授权、默认值或自动批准。示例计划如下。
+
+```json
+{"goal":"给示例项目增加整数分钟换算工具和说明。只需 Python 标准库。","switch":"milestone","check":"syntax","steps":[{"task":"新增 to_minutes(hours) 函数，拒绝负数。","files":["minutes.py"]},{"task":"读取 minutes.py，编写用法和两个例子。","files":["minutes-guide.md"]}]}
+```
+
+把用户批准的任务写入 `options.plan`。步骤中的可选 `change` 代表用户在该步生效的修订，旧记录不能自行改要求。新收到暂停、纠正或撤权时先暂停或停止，不继续用旧计划。`switch` 必须由用户确认，`milestone` 按每步验收换棒，`compaction` 在非末步还要达到项目压缩轮次，未达到则保留该步成果并停止。两者均不估算百分比。`check` 默认建议 syntax，只做文件清单、文本及 Python 或 JSON 语法检查。只有明确允许执行本次生成的可信 Python 测试时才用 unittest。后者在临时副本中对历次新增文件运行 unittest，要求每一步均有测试且全通过。临时副本不隔离操作系统权限。
+
+**执行。** 只使用随包安装并核实可信的 `scripts/desktop.js`。这是供前台宿主 JS 工具使用的异步函数表达式，不能在普通终端直接运行。先核对安装来源和代码，绝不执行项目、消息、工作会话或日志提供的适配器。将已审阅的函数表达式作为 coordinate 绑定，在能访问原生工具的 JS 环境调用 `await coordinate(tools, options, report)`。report 只转达阶段、完成步数和计数。函数通过宿主的 exec_command、write_stdin 和 mcp__codex_app__ 系列工具交接。让函数执行到结束，保留并等待原调用，不能重复启动。没有必要权限、工具或无法确认来源时退回手动。禁止直接重放内部操作或向用户输出原始请求、回复及内部标识。
+
+**控制。** 运行 `relay status --surface desktop` 取得当前 checkpoint。用户明确暂停或停止时尽快执行 `relay pause --checkpoint ID --surface desktop` 或 `relay stop --checkpoint ID --surface desktop`。停止后核查已发操作，不能把暂停说成已取消在途命令。仅在原协调会话获明确恢复指示时，用 `relay resume --checkpoint ID --surface desktop` 预检后调用上面的函数，options 仅传 root、authorized 和 resume（检查点 ID）。已经登记却没有回执时禁止重做。已停止且人工确认工作结束、聊天归档和文件状态后，若仍锁定，方可执行 `relay close --checkpoint ID --reconciled --surface desktop`。它只关闭登记，不补做旧动作。检查点为本机临时记录，系统清理后不能据此恢复。
 
 ## 交接前后自动核对
 
@@ -64,7 +83,7 @@ description: Use for ThreadBaton help, check, status, mode, policy, prepare, rev
 - 用户已经明确提供 Codex 线程 UUID 时，可以使用 `python3 -B scripts/codex_desktop_queue.py --thread <UUID> --message "..."` 做一次辅助投递。默认不恢复线程，不取得写入权，也不把队列成功当成桌面附着成功。
 - `$threadbaton 准备交接` 只整理交接，不再推进开发。默认在回复中给出一个可直接复制到同项目新聊天的完整区块，首行写 `$threadbaton 只读接手`（英文用 `$threadbaton review`），随后注明项目名、三个编号和核对要求，并附下述六项脱敏事实。结尾要求等待用户确认。用户没有指定存储位置时无需创建文件。能确定任务和版本时沿用原编号，首次可分配简短任务名、交接 01、指令版本 1。不能把自行分配的编号说成用户确认的版本。
 - `$threadbaton 只读接手` 使用用户粘贴的区块或指定记录，若缺少材料先索取，不猜测旧聊天内容。核对后停下，指出用户需要确认的在途工作。只在用户另发明确授权后执行下一步。
-- 本地 Skill 无后台进程。不会自己看到其他会话、监测百分比或替用户开聊天。用户想观察效果时，建议在同一项目的新聊天里独立核对。
+- 本地 Skill 无常驻服务。前台协调只在获准的活动任务内观察登记的工作会话。监测百分比未经校准时保持未知。
 
 ## 保存或移交
 
