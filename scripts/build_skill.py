@@ -25,6 +25,7 @@ def build(dest):
             "threadbaton/scripts/handoff_files.py",
             "threadbaton/scripts/desktop.js",
             "threadbaton/scripts/next_session.py",
+            "threadbaton/scripts/worktree.py",
             "threadbaton/agents/openai.yaml",
         ):
             folder = "skills" if name.startswith("threadbaton/") else "packaging/macos"

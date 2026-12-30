@@ -19,6 +19,7 @@ FILES = (
     "threadbaton/monitor.py",
     "threadbaton/store.py",
     "threadbaton/next_session.py",
+    "threadbaton/worktree.py",
     "threadbaton/desktop_observer.py",
     "threadbaton/coordination.py",
     "threadbaton/cli_relay.py",

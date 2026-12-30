@@ -4,7 +4,7 @@
 
 ## 维护这个仓库
 
-0.5.0 已进入[维护期](docs/GOALS.md)。要在新聊天里了解仓库现状，可以复制下段。
+0.5.1 已进入[维护期](docs/GOALS.md)。要在新聊天里了解仓库现状，可以复制下段。
 
 ```text
 请只读核对 ThreadBaton 项目的实际目录、Git 分支、提交和已有改动。先读 docs/GOALS.md 和 docs/PROGRESS.md 的最新结论，按需查 docs/ACCEPTANCE.md。

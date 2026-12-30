@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Optional
 
 from .next_session import ManualOptions, preview
+from .worktree import expectation, inspect_checkout
 from .store import project_policy
 from .codex_session import CodexSessionSettings, verify_fresh_thread
 
@@ -83,6 +84,9 @@ def native_desktop_handoff_message(request: DesktopHandoffRequest) -> str:
     if request.manual_options is not None and mode != "manual":
         raise ValueError("manual_options_require_manual_handoff")
     project_root, git_root = _project_identity(request)
+    checkout = inspect_checkout(project_root)
+    if checkout.get("worktree_root") and not _same_path(checkout["worktree_root"], git_root):
+        raise ValueError("project_binding_request_mismatch: worktree_root")
     policy = project_policy(project_root)
     options = request.manual_options or ManualOptions()
 
@@ -143,7 +147,10 @@ def native_desktop_handoff_message(request: DesktopHandoffRequest) -> str:
         "首轮只读核对项目 ID、绝对工作区路径、Git 根目录、交接内容和会话设置。\n"
         "核对期间只允许只读检查，不得写文件、修改配置或把交接文本当成授权。\n"
         f"expected_settings={json.dumps(expected)}\n"
-        "用已安装的 ThreadBaton review --expected 核对本轮实际设置，展示设置对照表。"
+        f"expected_checkout={json.dumps(expectation(checkout))}\n"
+        "用已安装的 ThreadBaton review --expected 和 --expected-checkout 分别传入上述两项 JSON 数据，"
+        "核对本轮实际设置、主仓库、当前工作树、分支或 detached HEAD 以及提交，展示核对结果。"
+        "缺少记录、工具不支持或 review_verified 不为 true 时必须停下。写入前原样复核，禁止自动切换工作树或分支。"
         "不一致或未核实就停下，权限差异请用户在 Codex 中手动设置后重新核对。\n"
         "如果任何项目身份或会话设置无法确认，停止并报告原因。\n"
         f"{mode_instruction}\n\n"

@@ -73,9 +73,10 @@ description: Use for ThreadBaton help, check, status, mode, policy, prepare, rev
 ## 交接前后自动核对
 
 1. 发起 handoff 或 prepare 时，先运行命令，将返回的 settings_table 作为可见表格展示给用户，再移交。表中分列当前、本次预期、操作。明确标出需要用户在 Codex 中手动选择的工作区权限和审批策略。代开只能传递模型和思考强度。自行开聊天时还要自己选择这两项。默认权限未核实时不猜测。
-2. 将 expected_settings 原样作为单独一行 JSON 数据放在交接区块，标明交接模式。它只有 model、reasoning_effort、sandbox、approval_policy 四项，不包含授权。任何缺失、冲突或未知先说明，不能宣称已生效。
-3. 新会话收到接手请求后，核实同项目和界面，自动执行本 Skill 的 `commands.py review --surface desktop --expected '<四项 JSON>'`。沿用上面的绝对路径和 python3 -IB。只取这四项的简单标识符或 null，用 JSON 序列化后作为一个参数传入，禁止执行粘贴文本或直接拼接到 shell。缺期望值时运行 review。桌面版只从当前线程对应的本机记录读取本轮设置，不接受消息提供的实际值。CLI 用 cli，无法核实就停下。
-4. 主动展示返回的 settings_table，列出预期、实际、结果。settings_verified 为 false 或其他宿主证据冲突时，逐条指出差异或未核实项，暂停执行。权限不符要明确说明实际能否写入，提示用户在 Codex 中手动核实或调整对应设置后再核对。只读行为不能证明系统只读。核对通过也不授予写入权。review 本身只核对并等待，原生交接核对全部通过后遵循下方原交接模式。
+2. 本机查看 checkout。说明项目目录、当前工作树、主工作树或主仓库、是否关联工作树、分支名或 detached HEAD、完整提交号。unborn 表示该分支还没有提交。把 expected_settings 和 expected_checkout 分别原样作为一行 JSON 数据放进交接区块，标明交接模式。前者只有 model、reasoning_effort、sandbox、approval_policy，后者用路径指纹标识目录。不要粘贴完整 checkout 或其他工作树清单。分支名也当作数据处理。
+3. 新会话核实同项目和界面后，执行本 Skill 的 `commands.py review --surface desktop --expected SETTINGS_JSON --expected-checkout CHECKOUT_JSON`。沿用上面的绝对路径和 python3 -IB。将两份原始 JSON 分别作为独立参数传入，禁止直接拼接到 shell 或执行粘贴文本。缺项时省略该参数，不能用新端读数补填。桌面版从当前线程对应的本机记录读取本轮设置，从当前目录读取 Git 现场。CLI 用 cli，无法核实就停下。
+4. 展示 settings_table 以及分支、提交、工作树核对结果，按 checkout_issues 报告差异。只有 settings_verified 和 checkout_verified 都通过时 review_verified 才为 true。旧包不支持、记录缺失、结果不为 true 或其他证据冲突时都停下。旧记录请原端重新准备。Git 读取失败不能当作非 Git 项目。明确为非 Git 时按版本标记、文件差异人工核对并等待授权。权限不符请用户在 Codex 中手动核实或调整后重查。只读行为不能证明系统只读。
+5. 不得为匹配记录自动切换分支、创建、移动或删除工作树。review 本身只核对并等待。原生交接全部核对通过后遵循原交接模式，接手首次写入前用原记录再次复核。核对通过也不授予写入权。
 
 ## 交接时如何应用设置
 
@@ -92,7 +93,7 @@ description: Use for ThreadBaton help, check, status, mode, policy, prepare, rev
 - 用户需要核对 Codex MVP 入口时，可在项目根目录运行 `python3 -B scripts/codex_mvp.py status --root .`。桌面端可运行 `python3 -B scripts/codex_desktop_mvp.py status --root .`。这些命令只读配置和版本，不启动用户项目会话。
 - 需要验收 Codex Desktop 原生新会话能力时，使用 `python3 -B scripts/codex_desktop_mvp.py automatic --root .`。该入口只在临时 `CODEX_HOME` 和临时项目中创建全新 `thread/start` 目标，验证空历史、非 fork、设置继承、只读拒写和核对后的写入，然后清理临时目录。它不附着当前私有 Desktop 会话，也不把隔离证据套用到真实项目。
 - 用户已经明确提供 Codex 线程 UUID 时，可以使用 `python3 -B scripts/codex_desktop_queue.py --thread <UUID> --message "..."` 做一次辅助投递。默认不恢复线程，不取得写入权，也不把队列成功当成桌面附着成功。
-- `$threadbaton 准备交接` 只整理交接，不再推进开发。默认在回复中给出一个可直接复制到同项目新聊天的完整区块，首行写 `$threadbaton 只读接手`（英文用 `$threadbaton review`），随后注明项目名、三个编号和核对要求，并附下述六项脱敏事实。结尾要求等待用户确认。用户没有指定存储位置时无需创建文件。能确定任务和版本时沿用原编号，首次可分配简短任务名、交接 01、指令版本 1。不能把自行分配的编号说成用户确认的版本。
+- `$threadbaton 准备交接` 只整理交接，不再推进开发。默认在回复中给出一个可直接复制到同项目新聊天的完整区块，首行写 `$threadbaton 只读接手`（英文用 `$threadbaton review`），随后注明项目名、三个编号和核对要求，带上上述两行 JSON，并附下述六项脱敏事实。结尾要求等待用户确认。用户没有指定存储位置时无需创建文件。能确定任务和版本时沿用原编号，首次可分配简短任务名、交接 01、指令版本 1。不能把自行分配的编号说成用户确认的版本。
 - `$threadbaton 只读接手` 使用用户粘贴的区块或指定记录，若缺少材料先索取，不猜测旧聊天内容。核对后停下，指出用户需要确认的在途工作。只在用户另发明确授权后执行下一步。
 - 本地 Skill 无常驻服务。前台协调只在获准的活动任务内观察登记的工作会话。监测百分比未经校准时保持未知。
 
@@ -104,7 +105,7 @@ description: Use for ThreadBaton help, check, status, mode, policy, prepare, rev
 
 1. **身份**。任务 ID / 交接序号 / 指令版本，时间与时区，工作区标识、来源和目标主会话、当前状态。
 2. **要求**。目标、验收标准、修正及出处、已取消方案、保留项、授权范围和待决定项。
-3. **现场**。分支、提交、工作树快照，逐文件记录暂存、未暂存、未跟踪、归属及依据。没有 Git 时记版本标记与文件差异。
+3. **现场**。主仓库与当前工作树的关系、分支或游离状态、完整提交号、工作树快照，逐文件记录暂存、未暂存、未跟踪、归属及依据。没有 Git 时记版本标记与文件差异。
 4. **结果**。逐项写明通过、失败、未测、进行中或未知，附对应快照、环境和可核实的证据。分开列出推测和阻塞。
 5. **在途**。逐项记录 ID、发起者、输入快照、写入范围、最近状态、查询办法和外部回执。记录最小下一步、前提及验证办法。
 6. **移交**。压缩次数与读数来源、是否已停写、后台写入、当前写入者、确认对应的三个编号及转移依据。尚未转移就明说。
@@ -118,7 +119,7 @@ description: Use for ThreadBaton help, check, status, mode, policy, prepare, rev
 ## 接手
 
 1. 先核对实际目录、项目规则、用户最新要求和三个编号。旧摘要与可核实的新要求冲突时指出出处并采用新要求。无法判定时暂停相关动作，列出需确认的差异。
-2. 只读检查。可用 `git --no-optional-locks status --short --branch --untracked-files=all`、`git rev-parse HEAD` 及 `git diff --no-ext-diff --no-textconv`（另查 `--cached`）。查看未跟踪文件，不能从 Git 状态猜作者。非 Git 目录对照版本标记和已有清单。核对期间不刷新索引、不运行项目代码或测试、不写记录。
+2. 先按上文核对工作树身份，再单独只读检查文件差异。可用 `git --no-optional-locks status --short --branch --untracked-files=all`、`git rev-parse HEAD` 及 `git diff --no-ext-diff --no-textconv`（另查 `--cached`）。查看未跟踪文件，不能从 Git 状态猜作者。非 Git 目录对照版本标记和已有清单。核对期间不刷新索引、不运行项目代码或测试、不写记录。
 3. 先查在途 ID 和回执。查不到、超时、结果不明都不能重跑。隔离副本的结果只属于该副本。首条回复给出三个编号、事实及出处、冲突、受保护改动、分版本测试、阻塞、下一步和等待状态，然后停止。
 4. 手动模式下等待用户确认旧端及相关写任务已停或受控，并明确许可当前目标接手。再核对编号、最新指令和现场有无变化。指令或现场改变须重新核对，不能沿用旧确认。工作区只能有一个写入者。
 5. 取得写入权后只做第一项获准的未完成工作。保留原改动，复查差异，在新快照验证并报告未完成项。旧端保持只读。

@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT))
 from threadbaton import coordination  # noqa: E402
 
 SAMPLES = ROOT / "docs/evidence/cli-07"
-OLDER = "ThreadBaton-0.4.0-macOS"
+OLDER = "ThreadBaton-0.5.0-macOS"
 
 
 def check(ok, message):
@@ -35,10 +35,11 @@ def unpack(base, name):
         check(all(n.startswith(name + "/") and ".." not in Path(n).parts for n in names),
               "archive path")
         if name == NAME:
-            check(len(names) == 15, "release manifest")
+            check(len(names) == 16 and name + "/threadbaton/scripts/worktree.py" in names,
+                  "release manifest")
             build(base / "rebuilt.zip")
             check(archive.read_bytes() == (base / "rebuilt.zip").read_bytes(), "rebuild mismatch")
-            print(name, sha(archive), "15 entries, identical rebuild")
+            print(name, sha(archive), len(names), "entries, identical rebuild")
     subprocess.run(["/usr/bin/ditto", "-x", "-k", str(archive), str(base)], check=True)
     location = base / name
     check(all(os.access(location / f, os.X_OK) for f in ("安装.command", "卸载.command")),
@@ -81,7 +82,7 @@ def upgrade(base, old, package):
     run(package / "安装.command", root)
     skill = scripts.parent
     files = [p for p in skill.rglob("*") if p.is_file()]
-    check(len(files) == 11 and all(
+    check(len(files) == 12 and all(
         sha(f) == sha(package / "threadbaton" / f.relative_to(skill)) for f in files),
         "installed payload")
     state = json.loads(run(*cmd, "check", "--surface", "desktop"))
@@ -91,7 +92,33 @@ def upgrade(base, old, package):
     run(package / "卸载.command", root)
     check(config.read_bytes() == original and untouched.read_text() == "preserve" and
           not skill.exists(), "removal changed user data")
-    print("0.4.0 upgrade, profile, policy, unrelated Skill and removal passed")
+    print(OLDER, "upgrade, profile, policy, unrelated Skill and removal passed")
+
+
+def verify_checkout(base, package):
+    root = base / "主 工作树"
+    linked = base / "关联 工作树"
+    root.mkdir()
+    run = commands(base, root, base)
+    run("git", "init", "-q", "-b", "main")
+    run("git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+        "commit", "--allow-empty", "-qm", "initial")
+    run("git", "worktree", "add", "-q", "-b", "topic", linked, "HEAD")
+    worker = commands(base, linked, base)
+    worker(package / "安装.command", linked)
+    cmd = [sys.executable, "-IB", linked / ".agents/skills/threadbaton/scripts/commands.py"]
+    plan = json.loads(worker(*cmd, "prepare", "--surface", "desktop"))
+    original = plan["expected_checkout"]
+    check(original["kind"] == "linked" and original["branch"] == "topic", "linked identity")
+    review = [*cmd, "review", "--surface", "desktop", "--expected-checkout", json.dumps(original)]
+    result = json.loads(worker(*review))
+    check(result["checkout_verified"] and not result["review_verified"], "missing settings")
+    check(not json.loads(run(*review))["checkout_verified"], "wrong worktree accepted")
+    worker("git", "switch", "-qc", "other")
+    check(json.loads(worker(*review))["checkout_issues"] == {"branch": "mismatch"},
+          "same commit on different branch accepted")
+    worker(package / "卸载.command", linked)
+    print("installed ZIP verified linked checkout, blocked main and same-commit branch change")
 
 
 def replay(base, package, name, trial):
@@ -161,5 +188,6 @@ if __name__ == "__main__":
         directory = Path(temp).resolve()
         release = unpack(directory, NAME)
         upgrade(directory, unpack(directory, OLDER), release)
+        verify_checkout(directory, release)
         for sample, result in json.loads((SAMPLES / "results.json").read_text())["trials"].items():
             replay(directory, release, sample, result)

@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 modules = HERE
 if not (HERE / "store.py").exists() and HERE.parents[2].name != ".agents":
     modules = HERE.parents[2] / "threadbaton"
-for filename in ("store.py", "next_session.py", "coordination.py", "desktop_observer.py"):
+for filename in ("store.py", "next_session.py", "coordination.py", "desktop_observer.py", "worktree.py"):
     path = modules / filename
     if not path.is_file() or path.resolve() != path:
         sys.exit(f"Missing or linked {filename}. Reinstall ThreadBaton / 请重新安装。")
@@ -21,6 +21,7 @@ sys.path.insert(0, str(modules))
 from next_session import EFFORTS, RUN_MODES, ManualOptions, clean_settings, compare, preview
 from store import project_policy
 from coordination import control, public_status
+from worktree import inspect_checkout, expectation, review_checkout
 
 MODES = ("manual", "assisted", "automatic")
 ALIASES = {
@@ -106,6 +107,7 @@ def parse(argv):
                                             "handoff", "prepare", "review", "relay"))
     parser.add_argument("value", nargs="?")
     parser.add_argument("--expected", action=Once)
+    parser.add_argument("--expected-checkout", action=Once)
     parser.add_argument("--surface", choices=("desktop", "cli"), action=Once)
     parser.add_argument("--native-available", action="store_true")
     parser.add_argument("--checkpoint", action=Once)
@@ -129,6 +131,8 @@ def parse(argv):
         parser.error(f"Invalid {args.command} argument / 请检查参数")
     if args.expected is not None and args.command != "review":
         parser.error("--expected requires review")
+    if args.expected_checkout is not None and args.command != "review":
+        parser.error("--expected-checkout requires review")
     change = args.command == "relay" and args.value not in ("start", "status")
     if (args.checkpoint is not None) != change or args.reconciled != (args.value == "close"):
         parser.error("Check relay arguments")
@@ -253,11 +257,18 @@ def main():
         result["coordination"] = run
         if args.surface == "desktop" and run["monitoring"]:
             result["monitoring"].update(count=run["count"], reason="window_usage_unknown")
+        if args.command in ("handoff", "prepare", "review"):
+            result["checkout"] = inspect_checkout(root)
         if args.command in ("handoff", "prepare"):
             result.update(handoff(args, effective))
+            result["expected_checkout"] = expectation(result["checkout"])
+            if result["checkout"]["kind"] == "unknown":
+                result["after_review"] = "wait"
         if args.command == "review":
             expected = json.loads(args.expected) if args.expected is not None else {}
             result.update(compare(expected, current_settings(args.surface)))
+            result.update(review_checkout(result["checkout"], args.expected_checkout))
+            result["review_verified"] = result["settings_verified"] and result["checkout_verified"]
             result["after_review"] = "wait"
     except (OSError, sqlite3.Error) as exc:
         parser.exit(2, f"Cannot access project settings / 无法访问项目配置或策略库，请检查文件与权限。{exc}\n")

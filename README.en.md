@@ -1,14 +1,18 @@
 # ThreadBaton
 
-[中文](README.md) · **English** · [Download 0.5.0 for macOS](https://github.com/Chris-Xie369/threadbaton/releases/download/v0.5.0/ThreadBaton-0.5.0-macOS.zip) · [Issues](https://github.com/Chris-Xie369/threadbaton/issues) · [MIT](LICENSE)
+[中文](README.md) · **English** · [Download 0.5.1 for macOS](https://github.com/Chris-Xie369/threadbaton/releases/download/v0.5.1/ThreadBaton-0.5.1-macOS.zip) · [Issues](https://github.com/Chris-Xie369/threadbaton/issues) · [MIT](LICENSE)
 
 **Continue an unfinished coding task in a fresh chat.** The handoff records the latest instructions, edits to preserve, checks already run and the next step. If a test is running, the new chat can look up its result before starting another run.
 
-**0.5.0 is in maintenance.** If a handoff misses an instruction, repeats work or opens the wrong project, please [report a minimal example](CONTRIBUTING.md#english) with sensitive details removed.
+**0.5.1 is in maintenance.** If a handoff misses an instruction, repeats work or opens the wrong project, please [report a minimal example](CONTRIBUTING.md#english) with sensitive details removed.
+
+**New in 0.5.1.** Both chats check the repository, worktree, branch or detached state and commit. A different checkout stops the handoff even at the same commit.
 
 ## Your first handoff
 
-Use **0.5.0** in Codex Desktop or Codex CLI. Stay in the same interface. Extract the ZIP, open **安装.command** (Install) and select your project root. Run `$threadbaton check` in that project. The helper commands require Python 3.9+. For plain text without installation, use the [manual prompts](templates/RESUME.md#plain-text-in-english).
+Use **0.5.1** in Codex Desktop or Codex CLI. Stay in the same interface. Extract the ZIP, open **安装.command** (Install) and select your project root. Run `$threadbaton check` in that project. The helper commands require Python 3.9+. For plain text without installation, use the [manual prompts](templates/RESUME.md#plain-text-in-english).
+
+When upgrading, uninstall with the old package first. Use 0.5.1 in both chats, prepare a fresh handoff and keep both JSON lines. Git checks require support for `git worktree list --porcelain -z`.
 
 1. **In the original chat**, send `$threadbaton prepare`. Review the reply and remove secrets.
 2. **In a blank chat**, open the same project and directory. Paste the whole block starting with `$threadbaton review`. Check the project, local edits, settings and pending work in the reply.
@@ -28,6 +32,8 @@ Use `$threadbaton help` for commands and `$threadbaton status` for the effective
 
 <details>
 <summary>Optional CLI example for an isolated project</summary>
+
+The full suite passed on macOS system Python 3.9.6. Some Python 3.14 builds cannot open the foreground relay database. See the [compatibility results](docs/evidence/worktree-0.5.1.md).
 
 Approve a list of steps and new files once. For example, A implements a fee rule, B adds totals, and C builds the command line. Each worker receives the latest requirements and earlier outputs. The coordinator waits for the worker to exit, verifies the checkout, checks the proposal and creates the approved files before starting the next step. It refuses to overwrite existing files.
 
@@ -58,7 +64,7 @@ Review the root, plan and filenames. Replace `CODE` with the preview’s `confir
 python3 -IB .agents/skills/threadbaton/scripts/cli_relay.py run plan.json --confirm CODE
 ```
 
-From the same directory in another terminal, use the same script with `status` to obtain a checkpoint. Use `pause --checkpoint ID`, `resume --checkpoint ID` or `stop --checkpoint ID`. Stopping revokes future actions. Check outstanding requests and files before any retry. Keep secrets out of the plan and generated files. [Three live CLI examples](docs/evidence/cli-07/README.md) · [Release checks](docs/evidence/release-0.5.0.md)
+From the same directory in another terminal, use the same script with `status` to obtain a checkpoint. Use `pause --checkpoint ID`, `resume --checkpoint ID` or `stop --checkpoint ID`. Stopping revokes future actions. Check outstanding requests and files before any retry. Keep secrets out of the plan and generated files. [Three live CLI examples](docs/evidence/cli-07/README.md) · [Release checks](docs/evidence/worktree-0.5.1.md)
 
 </details>
 
