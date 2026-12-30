@@ -1,6 +1,19 @@
-# ThreadBaton 当前目标
+# ThreadBaton 维护范围
 
-本阶段目标是完成 Codex 双界面 MVP 的可交付闭环。桌面端和 CLI 保持独立能力边界，任何一个界面的证据都不替另一个界面背书。
+**0.5.0 已进入维护期，默认手动交接。** 我们优先处理日常接手时遗漏最新要求、覆盖已有改动、重复执行操作和认错项目等问题。[反馈时请去除私人信息](../CONTRIBUTING.md)。
+
+| 需求 | 建议 |
+| --- | --- |
+| 换个聊天继续工作 | 先用[三步交接](../README.md#第一次使用)。同一项目和界面内，旧端停写，新端先核对，等你授权再继续 |
+| 不安装 Skill | 复制[中英文手动提示](../templates/RESUME.md)。这是文字流程，其他助手的原生接棒未经验收 |
+| 终端按步骤交付新文件 | 在独立项目中[预览并批准清单](MODES.md#前台分步接棒)，保持终端打开 |
+| 自动接管长任务 | Desktop 多聊天协调仍属实验。无人值守、自动跨界面或跨助手接管均未开放 |
+
+[正式包验收](evidence/release-0.5.0.md)列出已验证的情况。选择自动模式不会启动后台服务。旧端可能仍有写权限，结果不明时先核实，禁止重复发起。
+
+## 历史验证
+
+下表保留早期试验记录。单项试验成功不代表整条自动接棒流程可用。
 
 | 目标 | 验收条件 | 状态 | 证据 |
 | --- | --- | --- | --- |
@@ -9,7 +22,7 @@
 | Codex Desktop app-server MVP | app-server 生命周期、只读拒写、工作区写入、中断和恢复可验证 | 已完成 | `docs/evidence/codex-appserver-lifecycle.json` |
 | 桌面端四路径试用 | 配置启用、自动成功、失败回退、用户切回手动全部通过 | 已完成 | `docs/evidence/codex-desktop-mvp-trial.json` |
 | 用户可理解 | Skill、README、模式说明和进度表使用同一套边界描述 | 已完成 | `skills/threadbaton/SKILL.md`、`README.md` |
-| 公开桌面桥接评估 | 核对 `codex queue`、app-server loaded/queue 接口、Remote Control 最低版本、pairing 和现有 Desktop 附着能力 | 进行中，版本与 pairing 已验证，附着未通过 | `docs/evidence/codex-desktop-public-bridge.json`、`docs/evidence/codex-remote-control-probe.json` |
+| 公开桌面桥接评估 | 核对 `codex queue`、app-server loaded/queue 接口、Remote Control 最低版本、pairing 和现有 Desktop 附着能力 | 已暂缓，版本与 pairing 已验证，附着未通过 | `docs/evidence/codex-desktop-public-bridge.json`、`docs/evidence/codex-remote-control-probe.json` |
 | 已知线程辅助投递 | 用户明确给出线程 UUID 后可安全排队一条消息，默认不恢复、不取得写入权 | 已完成 | `scripts/codex_desktop_queue.py`、`threadbaton/codex_desktop.py` |
 | Desktop 原生新会话接棒 | 当前 Codex 写交接后调用原生新会话，新会话在同一项目先完成首轮只读核对 | 真实接手消息接棒已通过 | `threadbaton/desktop_handoff.py`、`skills/threadbaton/SKILL.md`、`docs/evidence/codex-desktop-native-message-revalidation.json` |
 | Desktop 三种接手模式 | 手动等待授权、辅助请求确认、自动核对通过后直接执行 | 真实项目 3/3 通过 | [实测范围](evidence/desktop-modes.md) |
@@ -20,7 +33,3 @@
 ## 明确边界
 
 桌面端 MVP 优先调用 Codex 原生的新会话能力，不把 app-server 或 bridge 暴露给用户配置。当前 Codex 传递原会话的模型、思考强度、持续模式、目标模式和任务上下文。新会话是无历史独立线程，并先核对项目身份和会话设置。手动模式等待授权，辅助模式请求确认，自动模式核对通过后直接继续。宿主能力不足或真实请求失败时，自动模式回退手动。当前证据证明隔离 app-server 适配器，不证明能附着已经运行的私有 Desktop 会话。
-
-## 完成定义
-
-本阶段协作式接棒 MVP 试用已完成。后续工作属于独立阶段，重点是等待或验证公开的 Codex Desktop 宿主桥接，以及在用户明确启用后评估真实业务项目写入入口。当前已发现的 queue 接口仍保持实验状态，不能单独作为自动接棒授权。
