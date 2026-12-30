@@ -10,6 +10,7 @@ import tempfile
 from zipfile import ZipFile
 
 from build_skill import NAME, ROOT, build
+from sync_skill import check_skill
 
 sys.path.insert(0, str(ROOT))
 from threadbaton import coordination  # noqa: E402
@@ -37,6 +38,7 @@ def unpack(base, name):
         if name == NAME:
             check(len(names) == 16 and name + "/threadbaton/scripts/worktree.py" in names,
                   "release manifest")
+            check(check_skill(archive, ROOT / 'skills/threadbaton') == 12, 'online skill')
             build(base / "rebuilt.zip")
             check(archive.read_bytes() == (base / "rebuilt.zip").read_bytes(), "rebuild mismatch")
             print(name, sha(archive), len(names), "entries, identical rebuild")

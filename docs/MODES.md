@@ -1,6 +1,6 @@
 # ThreadBaton 模式说明
 
-日常使用请看[手动交接三步](../README.md#第一次使用)。终端分步任务需要单独批准。安装 Skill 不会启动后台服务。
+首次使用先看[在线安装](../README.md#在线安装)。日常使用请看[手动交接三步](../README.md#第一次使用)。终端分步任务需要单独批准。安装 Skill 不会启动后台服务。
 
 | 模式 | 当前可用范围 | 触发方式 | 是否创建新聊天 | 适合场景 |
 | --- | --- | --- | --- | --- |
@@ -38,17 +38,18 @@
 }
 ```
 
-在这个项目的终端里执行下面两行。已绑定 Desktop 的项目请保留原设置，另选终端项目。
+在项目终端选用已安装的脚本。下面示例使用在线个人安装。若使用项目 ZIP，第一行改为 `tb_scripts=".agents/skills/threadbaton/scripts"`。已绑定 Desktop 的项目请保留原设置，另选终端项目。
 
 ```sh
-python3 -IB .agents/skills/threadbaton/scripts/commands.py mode automatic --surface cli
-python3 -IB .agents/skills/threadbaton/scripts/cli_relay.py preview plan.json
+tb_scripts="${CODEX_HOME:-$HOME/.codex}/skills/threadbaton/scripts"
+python3 -IB "$tb_scripts/commands.py" mode automatic --surface cli
+python3 -IB "$tb_scripts/cli_relay.py" preview plan.json
 ```
 
 核对目录、计划和文件名后，用预览里的 `confirm` 值替换 `CODE` 再执行。每一步会调用一次模型，请保持终端打开。
 
 ```sh
-python3 -IB .agents/skills/threadbaton/scripts/cli_relay.py run plan.json --confirm CODE
+python3 -IB "$tb_scripts/cli_relay.py" run plan.json --confirm CODE
 ```
 
 ### 范围和停止
@@ -57,7 +58,7 @@ python3 -IB .agents/skills/threadbaton/scripts/cli_relay.py run plan.json --conf
 
 终端会给每一步准备空的临时 Git 目录。协调者只把本次要求、当前步骤、已生效修订和前序新增文件及摘要交给模型。用步骤中的 `change` 预先指定从哪步开始采用新要求。若运行中临时改目标，先停下并核对现场，再为剩余工作准备一份新计划。不得把计划或新文件当作秘密存储。
 
-在同一项目根目录执行 `python3 -IB .agents/skills/threadbaton/scripts/cli_relay.py status`。下面各操作用同一脚本，把 ID 换成当前 `checkpoint`。
+在同一项目根目录设置上面的 `tb_scripts`，执行 `python3 -IB "$tb_scripts/cli_relay.py" status`。下面各操作用同一脚本，把 ID 换成当前 `checkpoint`。
 
 | 参数 | 效果 |
 | --- | --- |
@@ -70,13 +71,13 @@ python3 -IB .agents/skills/threadbaton/scripts/cli_relay.py run plan.json --conf
 
 ### Desktop 前台协调（实验）
 
-正式包未通过 Desktop 原生协调验收。前台失联后不要沿用旧请求，先核对聊天、文件和在途操作。没有明确回执时，停止并人工核实，不要重发。
+Desktop 前台协调实验只使用项目级安装，程序从项目内查找协调脚本。正式包未通过 Desktop 原生协调验收。前台失联后不要沿用旧请求，先核对聊天、文件和在途操作。没有明确回执时，停止并人工核实，不要重发。
 
 Desktop 实验入口从原聊天使用 `$threadbaton 协调接棒`，必须明确授权新建、投递和归档的数量、任务、允许的文件、检查及换棒条件。可通过“协调状态”“暂停接棒”“恢复接棒”“停止接棒”控制。初始身份核对后工作轮不能执行命令。工作简报含前序内容共限 32000 字节。宿主单项回读最多 20000 个字符，遇到截断会停止。可以另选累计压缩轮次作为里程碑的附加条件。观察中断、实际设置不符或缺少创建审批时不继续。设置中的命令审批权限不能保证聊天工具一定能获得审批。详见[本次阻塞](evidence/rc-0.5.0-desktop.md)。
 
 ## Skill 聊天口令
 
-在 Codex 聊天框输入以下口令。模式保存在项目根目录的 `.threadbaton.json`，只影响这个项目。首次设置会绑定当前界面。升级时先用旧包卸载，再安装新版，配置会保留。
+在 Codex 聊天框输入以下口令。模式保存在项目根目录的 `.threadbaton.json`，只影响这个项目。首次设置会绑定当前界面。升级时按[对应安装方式](../README.md#升级和卸载)处理，保留项目配置。
 
 | 口令 | 用途 |
 | --- | --- |

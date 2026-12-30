@@ -1,6 +1,6 @@
 # ThreadBaton（接棒） · 从这里开始
 
-想把当前工作交给新聊天，请看[三步交接](README.md#第一次使用)或直接用[免安装文字提示](templates/RESUME.md)。
+首次使用请看[桌面端和终端在线安装](README.md#在线安装)。想把当前工作交给新聊天，请看[三步交接](README.md#第一次使用)或直接用[免安装文字提示](templates/RESUME.md)。
 
 ## 维护这个仓库
 

@@ -1,18 +1,30 @@
 # ThreadBaton
 
-[中文](README.md) · **English** · [Download 0.5.1 for macOS](https://github.com/Chris-Xie369/threadbaton/releases/download/v0.5.1/ThreadBaton-0.5.1-macOS.zip) · [Issues](https://github.com/Chris-Xie369/threadbaton/issues) · [MIT](LICENSE)
+[中文](README.md) · **English** · [Offline ZIP for macOS 0.5.1](https://github.com/Chris-Xie369/threadbaton/releases/download/v0.5.1/ThreadBaton-0.5.1-macOS.zip) · [Issues](https://github.com/Chris-Xie369/threadbaton/issues) · [MIT](LICENSE)
 
 **Continue an unfinished coding task in a fresh chat.** The handoff records the latest instructions, edits to preserve, checks already run and the next step. If a test is running, the new chat can look up its result before starting another run.
 
-**0.5.1 is in maintenance.** If a handoff misses an instruction, repeats work or opens the wrong project, please [report a minimal example](CONTRIBUTING.md#english) with sensitive details removed.
+## Online installation
 
-**New in 0.5.1.** Both chats check the repository, worktree, branch or detached state and commit. A different checkout stops the handoff even at the same commit.
+**Send this line in Codex Desktop or in the Codex CLI chat.** Install once if both use the same Codex home.
+
+```text
+$skill-installer https://github.com/Chris-Xie369/threadbaton/tree/main/skills/threadbaton
+```
+
+**Or run this in a macOS terminal** after starting Codex at least once. It uses the same installer without calling a model.
+
+```sh
+python3 -B "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-installer/scripts/install-skill-from-github.py" --url https://github.com/Chris-Xie369/threadbaton/tree/main/skills/threadbaton
+```
+
+Choose one method. Send `$threadbaton check` in a project chat. Restart Codex if it does not appear. The installer stops if the destination already exists. See [Upgrade and remove](#upgrade-and-remove).
+
+Version 0.5.1 requires Python 3.9+ and Git with `git worktree list --porcelain -z` for Git checks. Use the complete skill on `main`. The original `v0.5.1` source subdirectory lacks dependencies. The [offline ZIP](https://github.com/Chris-Xie369/threadbaton/releases/tag/v0.5.1) contains the complete skill.
 
 ## Your first handoff
 
-Use **0.5.1** in Codex Desktop or Codex CLI. Stay in the same interface. Extract the ZIP, open **安装.command** (Install) and select your project root. Run `$threadbaton check` in that project. The helper commands require Python 3.9+. For plain text without installation, use the [manual prompts](templates/RESUME.md#plain-text-in-english).
-
-When upgrading, uninstall with the old package first. Use 0.5.1 in both chats, prepare a fresh handoff and keep both JSON lines. Git checks require support for `git worktree list --porcelain -z`.
+Use 0.5.1 in both chats, stay in the same interface and prepare a fresh handoff. Keep both JSON lines. A different branch or worktree stops the handoff even at the same commit. You can also try the [manual prompts](templates/RESUME.md#plain-text-in-english).
 
 1. **In the original chat**, send `$threadbaton prepare`. Review the reply and remove secrets.
 2. **In a blank chat**, open the same project and directory. Paste the whole block starting with `$threadbaton review`. Check the project, local edits, settings and pending work in the reply.
@@ -51,28 +63,28 @@ Install the Skill in a separate Git project with an initial commit. Use Python 3
 }
 ```
 
-Run these commands in the project root.
+Run these commands in the project root. For an offline project installation, set `tb_scripts=".agents/skills/threadbaton/scripts"` instead of the first line.
 
 ```sh
-python3 -IB .agents/skills/threadbaton/scripts/commands.py mode automatic --surface cli
-python3 -IB .agents/skills/threadbaton/scripts/cli_relay.py preview plan.json
+tb_scripts="${CODEX_HOME:-$HOME/.codex}/skills/threadbaton/scripts"
+python3 -IB "$tb_scripts/commands.py" mode automatic --surface cli
+python3 -IB "$tb_scripts/cli_relay.py" preview plan.json
 ```
 
 Review the root, plan and filenames. Replace `CODE` with the preview’s `confirm` value. Keep the terminal open. Each step calls the model.
 
 ```sh
-python3 -IB .agents/skills/threadbaton/scripts/cli_relay.py run plan.json --confirm CODE
+python3 -IB "$tb_scripts/cli_relay.py" run plan.json --confirm CODE
 ```
 
 From the same directory in another terminal, use the same script with `status` to obtain a checkpoint. Use `pause --checkpoint ID`, `resume --checkpoint ID` or `stop --checkpoint ID`. Stopping revokes future actions. Check outstanding requests and files before any retry. Keep secrets out of the plan and generated files. [Three live CLI examples](docs/evidence/cli-07/README.md) · [Release checks](docs/evidence/worktree-0.5.1.md)
 
 </details>
 
-<details>
-<summary>Install manually, upgrade or remove</summary>
+## Upgrade and remove
 
-If macOS blocks the script, copy the extracted `threadbaton` folder into the project's `.agents/skills/` directory. Avoid overwriting an existing installation. To remove the Skill, open **卸载.command** (Uninstall) and select the same project. Use the old package to uninstall before upgrading. Modified files and preferences are preserved.
-
-</details>
+- **Online personal installation** uses `$CODEX_HOME/skills/threadbaton`, normally `~/.codex/skills/threadbaton`. After active tasks finish, ask Codex to verify the location and move only this skill outside the skills directory as a backup. Keep project settings. To upgrade or repair an incomplete install, run the installation command again.
+- **Project only**. Extract the offline macOS ZIP, open 安装.command and choose your project root. Use the original 卸载.command before upgrading or to uninstall. If macOS blocks the installer, see 先读我.txt. Avoid duplicate installations.
+- Desktop and CLI can share an installation. Keep each handoff in its original interface. Experimental Desktop coordination requires the project installation. Please [remove sensitive details from issue reports](CONTRIBUTING.md#english).
 
 [Project scope](docs/GOALS.md) · [Modes and commands](docs/MODES.md) · [Offline setup](docs/LOCAL.md) · [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE)
